@@ -131,7 +131,12 @@ if reaper.APIExists("SNM_GetIntConfigVar") and reaper.APIExists("SNM_SetIntConfi
   reaper.SNM_SetIntConfigVar("mousewheelmode", mw | 6) -- bit 2: ignore wheel on all faders; bit 4: ignore wheel on TCP controls
   local mt = reaper.SNM_GetIntConfigVar("multitouch", 7)
   reaper.SNM_SetIntConfigVar("multitouch", mt | 1024)  -- bit 1024 (0x400): natural horizontal touchpad scroll direction
+  local rl = reaper.SNM_GetIntConfigVar("rulerlayout", 2048)
+  reaper.SNM_SetIntConfigVar("rulerlayout", rl | 0x4000 | 0x8000) -- allow compact 40px ruler & collapse empty ruler lanes
 end
+if reaper.GetToggleCommandState(43716) == 0 then reaper.Main_OnCommand(43716, 0) end
+reaper.GetSetProjectInfo(0, "RULER_HEIGHT", 40, true)
+reaper.Main_OnCommand(42321, 0)
 done[#done + 1] = "- Configured FL Piano Roll mouse, linked Pattern MIDI copies, fader wheel protection, and clean empty new projects"
 
 -- 6. Write approved shortcuts & mousewheel scroll/zoom bindings into reaper-kb.ini

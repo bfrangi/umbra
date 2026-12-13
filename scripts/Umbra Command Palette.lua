@@ -105,6 +105,15 @@ local function build_umbra_commands()
       stay  = true,
     },
     {
+      title = "Layout: Compact Top Ruler & Main Toolbar (40px Single-Row Height)",
+      badge = UI.is_compact_ruler() and "COMPACT" or "TALL",
+      key   = "",
+      run   = function()
+        UI.set_compact_ruler(not UI.is_compact_ruler())
+      end,
+      stay  = true,
+    },
+    {
       title = "Colors: Apply Hierarchy & Musical Role Track Colors",
       badge = "UMBRA",
       key   = "",

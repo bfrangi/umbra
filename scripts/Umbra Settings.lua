@@ -327,10 +327,7 @@ local function loop()
     ImGui.Spacing(ctx)
     ImGui.Separator(ctx)
     if ImGui.Button(ctx, "Toggle Compact Top Ruler & Toolbar") then
-      if reaper.GetToggleCommandState(43716) == 0 then reaper.Main_OnCommand(43716, 0) end
-      reaper.Main_OnCommand(43508, 0)
-      reaper.Main_OnCommand(43509, 0)
-      reaper.Main_OnCommand(43711, 0)
+      UI.set_compact_ruler(not UI.is_compact_ruler())
     end
     ImGui.SameLine(ctx)
     if ImGui.Button(ctx, "Open Native REAPER Theme Tweaker...") then

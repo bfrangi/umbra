@@ -279,13 +279,13 @@ def make_midi_colormap(acc: dict) -> Image.Image:
     hi_vel = mix(a, WHITE, 0.70)
 
     def col_base_rgb(x: int):
-        if x < 128:
-            t = (x / 127.0) ** 0.82
+        if x < 12:
+            return pitch_hues[x]
+        elif x < 140:
+            t = ((x - 12) / 127.0) ** 0.82
             return mix(hi_vel, low_vel, t)
-        elif x < 144:
-            return channel_hues[x - 128]
         elif x < 156:
-            return pitch_hues[x - 144]
+            return channel_hues[x - 140]
         return a
 
     # Selected note fill: bright luminous ice/cream highlight tinted softly with the accent

@@ -383,6 +383,33 @@ function M.remove_all_taps()
   return removed
 end
 
+-- Compact Top Ruler & Main Toolbar (40 px vs REAPER 7.8x default 86 px with empty Region/Marker lanes).
+-- Requires rulerlayout bits 0x4000 (16384: allow 40px compact ruler floor) and 0x8000 (32768: collapse
+-- empty ruler lanes when ruler is small); without bit 0x4000 REAPER clamps RULER_HEIGHT at 68 px.
+function M.is_compact_ruler()
+  local rh = reaper.GetSetProjectInfo(0, "RULER_HEIGHT", 0, false) or 86
+  return rh <= 46
+end
+
+function M.set_compact_ruler(compact)
+  if reaper.APIExists("SNM_GetIntConfigVar") and reaper.APIExists("SNM_SetIntConfigVar") then
+    local rl = reaper.SNM_GetIntConfigVar("rulerlayout", 2048)
+    reaper.SNM_SetIntConfigVar("rulerlayout", rl | 0x4000 | 0x8000)
+  end
+  if reaper.GetToggleCommandState(43716) == 0 then
+    reaper.Main_OnCommand(43716, 0) -- hide tempo/timesig area when project has no changes
+  end
+  if compact then
+    reaper.GetSetProjectInfo(0, "RULER_HEIGHT", 40, true)
+    reaper.Main_OnCommand(42321, 0) -- Ruler: Set to minimum height (40 px)
+  else
+    reaper.Main_OnCommand(42320, 0) -- Ruler: Set to default height (86 px)
+  end
+  reaper.TrackList_AdjustWindows(false)
+  reaper.UpdateTimeline()
+  reaper.UpdateArrange()
+end
+
 -- Hierarchy & role-based track coloring.
 -- Hues are lighter and softer than a light theme would use, so they read clearly on gray without glare.
 local ROLE_PALETTE = {
