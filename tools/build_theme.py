@@ -25,8 +25,8 @@ ACCENT_DIR = IMG_DIR / "accents"
 PINK = (255, 0, 255, 255)
 CLEAR = (0, 0, 0, 0)
 WHITE = (255, 255, 255)
-BASE_DARK = (46, 50, 56)   # the gray that accent fills are mixed into
-LIST_GRAY = (52, 56, 64)   # the gray that selection backgrounds are mixed into
+BASE_DARK = (36, 37, 40)   # the coal gray that accent fills are mixed into
+LIST_GRAY = (42, 43, 47)   # the coal gray that selection backgrounds are mixed into
 
 # Accent choices offered in Umbra Settings (first value is the id stored in settings).
 # Each is light and soft enough to read on gray without glare.
@@ -316,7 +316,7 @@ def make_scrollbar(acc: dict) -> Image.Image:
     minimal chevrons / +/- icons (zero teal)."""
     im = Image.new("RGBA", (204, 238), CLEAR)
     d_base = ImageDraw.Draw(im)
-    track = (*tone((46, 49, 55)), 255)
+    track = (*tone((36, 37, 39)), 255)
 
     # Flat channel troughs & button sheet area
     d_base.rectangle([0, 0, 203, 34], fill=track)
@@ -324,8 +324,8 @@ def make_scrollbar(acc: dict) -> Image.Image:
     d_base.rectangle([114, 98, 167, 237], fill=track)
 
     thumb_cols = [
-        (*tone((112, 120, 134)), 255),                 # 0: idle slim floating pill
-        (*tone((152, 160, 176)), 255),                 # 1: hovered pill
+        (*tone((102, 105, 112)), 255),                 # 0: idle slim floating pill
+        (*tone((142, 146, 154)), 255),                 # 1: hovered pill
         (*tone(mix(acc["a"], WHITE, 0.85)), 255),      # 2: active / dragged pill in accent
     ]
     thumb_thick = [7.0, 9.5, 9.5]
@@ -358,8 +358,8 @@ def make_scrollbar(acc: dict) -> Image.Image:
 
     # Minimalist macOS micro-buttons (3 cols x 18px at x=114, 6 rows x 20px at y=118..237: ^, <, >, v, +, -)
     icon_cols = [
-        (*tone((144, 152, 168)), 255),
-        (242, 246, 252, 255),
+        (*tone((134, 138, 146)), 255),
+        (244, 246, 250, 255),
         (*tone(mix(acc["a"], WHITE, 0.80)), 255),
     ]
     kinds = ["up", "left", "right", "down", "plus", "minus"]
@@ -566,8 +566,8 @@ def generate_scaled_assets(out_dir: Path, scale: float, acc: dict, accent_only: 
         # Almost-clear folder backgrounds so REAPER never falls back to its built-in Classic folder-end lines
         flat_clear = wrap_9slice(Image.new("RGBA", (8, 8), (0, 0, 0, 1)), 2, 2, 2, 2)
         save(flat_clear, "folder_start.png", "folder_indent.png", "folder_end.png")
-        # REAPER blits toolbar_bg.png without compositing over col_main_bg, so keep it opaque studio gray
-        save(wrap_9slice(Image.new("RGBA", (8, 8), (*tone((50, 53, 59)), 255)), 2, 2, 2, 2), "toolbar_bg.png")
+        # REAPER blits toolbar_bg.png without compositing over col_main_bg, so keep it opaque coal gray
+        save(wrap_9slice(Image.new("RGBA", (8, 8), (*tone((42, 43, 45)), 255)), 2, 2, 2, 2), "toolbar_bg.png")
 
     # --- Inline FX & send racks: rounded see-through slots, no borders ---
     sw, sh = S(32), S(18)
@@ -620,7 +620,7 @@ def generate_scaled_assets(out_dir: Path, scale: float, acc: dict, accent_only: 
         # Record input: darker field with a drop-down arrow
         save(make_well((0, 0, 0, 58), w0=36, chevron=(255, 255, 255, 170), cap_r=16), "tcp_recinput.png", "mcp_recinput.png")
         # Transport readouts: a soft rounded field, solid (REAPER draws the readout over black)
-        save(make_well((*tone((56, 60, 68)), 255), radius=6.0, base=(46, 49, 56, 255)), "transport_status_bg.png", "transport_bpm_bg.png", "transport_group_bg.png")
+        save(make_well((*tone((45, 46, 49)), 255), radius=6.0, base=(32, 33, 34, 255)), "transport_status_bg.png", "transport_bpm_bg.png", "transport_group_bg.png")
 
         # --- Sliders: a thin groove and a round handle (a pill-shaped handle on the mixer fader) ---
         def draw_horz_track(d, bw_, bh_, ss):
@@ -665,8 +665,8 @@ def generate_scaled_assets(out_dir: Path, scale: float, acc: dict, accent_only: 
              "transport_knob_bg_small.png")
 
         # --- Meter background & clip lights ---
-        # (REAPER draws meter images without transparency, so these are an opaque soft charcoal)
-        meter_bg = (*tone((40, 43, 50)), 255)
+        # (REAPER draws meter images without transparency, so these are an opaque coal charcoal)
+        meter_bg = (*tone((30, 31, 33)), 255)
         save(Image.new("RGBA", (8, 8), meter_bg), "meter_bg_v.png", "meter_bg_h.png")
         clip_v = Image.new("RGBA", (4, 8), meter_bg)
         ImageDraw.Draw(clip_v).rectangle([0, 4, 3, 7], fill=hex_rgba("#E86B72"))
@@ -678,7 +678,7 @@ def generate_scaled_assets(out_dir: Path, scale: float, acc: dict, accent_only: 
         # --- Rounded card corner mask for Track Headers (TCP) & Media Item clips (Playlist) ---
         def make_tcp_card_frame():
             cw, ch, ss = S(28), S(28), 4
-            gutter = (*tone((43, 46, 52)), 255)
+            gutter = (*tone((34, 35, 37)), 255)
             big = Image.new("RGBA", (cw * ss, ch * ss), gutter)
             mask = Image.new("L", (cw * ss, ch * ss), 255)
             ImageDraw.Draw(mask).rounded_rectangle(
@@ -696,10 +696,10 @@ def generate_scaled_assets(out_dir: Path, scale: float, acc: dict, accent_only: 
         # --- Media item frames (slightly rounded Playlist clips, readable header band, crisp selection frame) ---
         def make_item_box(selected: bool):
             iw, ih, ss = S(28), S(36), 4
-            lane_mask_col = (*tone((64, 67, 74)), 255)
+            lane_mask_col = (*tone((50, 51, 53)), 255)
             fill_col = (255, 255, 255, 34) if selected else (255, 255, 255, 10)
-            hdr_col = (18, 20, 25, 110) if selected else (18, 20, 25, 130)
-            out_col = (255, 255, 255, 248) if selected else (24, 27, 33, 195)
+            hdr_col = (14, 15, 17, 118) if selected else (14, 15, 17, 138)
+            out_col = (255, 255, 255, 248) if selected else (18, 19, 21, 205)
             r = S(6) * ss
 
             # 1. Inner clip content (body sheen + top title band) clipped to the rounded rectangle
@@ -805,10 +805,10 @@ def generate_scaled_assets(out_dir: Path, scale: float, acc: dict, accent_only: 
     # --- Meters: sleek continuous accent bar up to -3 dB, warm amber/coral only near 0 dB clip ---
     mh = 128
     hot1, hot2 = (240, 202, 120), (242, 122, 128)
-    meter_trough = tone((31, 34, 40))
+    meter_trough = tone((26, 27, 29))
     mv = Image.new("RGBA", (32, mh), (*meter_trough, 255))
     mv_px = mv.load()
-    unlit = [meter_trough, tone((29, 32, 38)), tone((44, 33, 36)), tone((33, 34, 38))]
+    unlit = [meter_trough, tone((24, 25, 27)), tone((38, 27, 29)), tone((28, 29, 31))]
     acc_lo = mix(acc["a"], WHITE, 0.94)
     acc_hi = mix(acc["a"], WHITE, 0.72)
     for y in range(mh):
@@ -824,7 +824,7 @@ def generate_scaled_assets(out_dir: Path, scale: float, acc: dict, accent_only: 
             unlit[0], lit,                                       # normal
             unlit[1], mix(lit, meter_trough, 0.45),              # solo-dimmed
             unlit[2], (min(255, lit[0] + 12), lit[1], lit[2]),   # armed
-            unlit[3], tone((122, 128, 142)),                     # muted
+            unlit[3], tone((112, 115, 122)),                     # muted
         ]
         for st_idx, c in enumerate(states):
             for dx in range(4):
@@ -1094,7 +1094,7 @@ def accent_theme_colors(acc: dict) -> dict:
         "midi_ofsnsel": c(a),
         "midi_editcurs": c(a),
         "midi_notebg": c(a),
-        "midi_pkey3": c(mix(a, parse_hex("#D2D9E5"), 0.28)),
+        "midi_pkey3": c(mix(a, parse_hex("#D2D5DC"), 0.28)),
         "midi_noteon_flash": c(a),
         "tcp_list_scrollbar_mouseover": c(a),
         "mcp_list_scrollbar_mouseover": c(a),
@@ -1114,86 +1114,86 @@ def accent_theme_colors(acc: dict) -> dict:
 
 def build_reapertheme_text(acc: dict) -> str:
     colors = {
-        # Studio medium-gray surfaces (inspired by Reapertips & FL Studio)
-        "col_main_bg": colorref("#32353B", override_os=True),
-        "col_main_bg2": colorref("#363940"),
-        "col_main_text": colorref("#EEF1F7"),
-        "col_main_text2": colorref("#AEB6C6"),
-        "col_main_textshadow": colorref("#222429"),
-        "col_main_3dhl": colorref("#484D57"),
-        "col_main_3dsh": colorref("#24272C"),
+        # Coal-gray surfaces: deep neutral anthracite charcoal without blue-slate cast
+        "col_main_bg": colorref("#2A2B2D", override_os=True),
+        "col_main_bg2": colorref("#2E2F32"),
+        "col_main_text": colorref("#EEF0F4"),
+        "col_main_text2": colorref("#ABAFB8"),
+        "col_main_textshadow": colorref("#17181A"),
+        "col_main_3dhl": colorref("#3E4045"),
+        "col_main_3dsh": colorref("#1C1D1F"),
         "col_main_resize2": colorref("#82C4F2"),
-        "col_main_editbk": colorref("#272A30"),
+        "col_main_editbk": colorref("#202123"),
         "col_nodarkmodemiscwnd": 0,
-        "col_transport_editbk": colorref("#3A3E46"),
-        "col_toolbar_text": colorref("#D2D8E4"),
+        "col_transport_editbk": colorref("#2D2E31"),
+        "col_toolbar_text": colorref("#D4D7DF"),
         "col_toolbar_text_on": colorref("#9AD4FA"),
-        "col_toolbar_frame": colorref("#464B55"),
+        "col_toolbar_frame": colorref("#3B3D42"),
         "toolbararmed_color": colorref("#82C4F2"),
         "toolbararmed_drawmode": drawmode(0.32),
-        "io_text": colorref("#ECF0F7"),
-        "io_3dhl": colorref("#484D57"),
-        "io_3dsh": colorref("#23262B"),
-        "genlist_bg": colorref("#2D3037"),
-        "genlist_fg": colorref("#ECF0F7"),
-        "genlist_grid": colorref("#393D46"),
+        "io_text": colorref("#ECEEF3"),
+        "io_3dhl": colorref("#3E4045"),
+        "io_3dsh": colorref("#1B1C1E"),
+        "genlist_bg": colorref("#232427"),
+        "genlist_fg": colorref("#ECEEF3"),
+        "genlist_grid": colorref("#2E3034"),
         "genlist_selbg": colorref("#3A5A7D"),
         "genlist_selfg": colorref("#FFFFFF"),
-        "genlist_seliabg": colorref("#3D424D"),
-        "genlist_seliafg": colorref("#DCE2EE"),
-        "genlist_hilite": colorref("#363B45"),
+        "genlist_seliabg": colorref("#323439"),
+        "genlist_seliafg": colorref("#DCE0E8"),
+        "genlist_hilite": colorref("#2B2D31"),
         "genlist_hilite_sel": colorref("#466B94"),
-        "col_buttonbg": colorref("#3E424B"),
-        "col_tcp_text": colorref("#F2F5FA"),
+        "col_buttonbg": colorref("#343539"),
+        "col_tcp_text": colorref("#F2F4F8"),
         "col_tcp_textsel": colorref("#FFFFFF"),
-        "col_seltrack": colorref("#4C5361"),
-        "col_seltrack2": colorref("#454B58"),
-        "tcplocked_color": colorref("#202328"),
+        "col_seltrack": colorref("#3E4046"),
+        "col_seltrack2": colorref("#383A40"),
+        "tcplocked_color": colorref("#18191B"),
         "tcplocked_drawmode": drawmode(0.42),
-        "col_tracklistbg": colorref("#2F3238"),
-        "col_mixerbg": colorref("#2E3137"),
-        "col_arrangebg": colorref("#3B3E45"),
-        "arrange_vgrid": colorref("#474B54"),
+        "col_tracklistbg": colorref("#222325"),
+        "col_mixerbg": colorref("#232426"),
+        "col_arrangebg": colorref("#2E2F32"),
+        "arrange_vgrid": colorref("#3A3C41"),
         "col_fadearm": colorref("#EA7B82"),
         "col_fadearm2": colorref("#7AD9B3"),
         "col_fadearm3": colorref("#85C4F2"),
-        "col_tl_fg": colorref("#D8DEE9"),
-        "col_tl_fg2": colorref("#8E96A6"),
-        "col_tl_bg": colorref("#2C2F35"),
+        "col_tl_fg": colorref("#DADCE3"),
+        "col_tl_fg2": colorref("#8F939E"),
+        "col_tl_bg": colorref("#232426"),
         "col_tl_bgsel": colorref("#80C2F2"),
         "timesel_drawmode": drawmode(0.16),
         "col_tl_bgsel2": colorref("#80C2F2"),
-        "col_trans_bg": colorref("#2E3138"),
-        "col_trans_fg": colorref("#EEF2F8"),
+        "col_trans_bg": colorref("#252628"),
+        "col_trans_fg": colorref("#EEF0F5"),
         "playrate_edited": colorref("#ECC474"),
         "selitem_dot": colorref("#FFFFFF"),
         # Playlist clips: neutral luminous gray base so track colors tint clips brightly & softly
-        "col_mi_label": colorref("#F8FAFC"),
+        "col_mi_label": colorref("#F8F9FB"),
         "col_mi_label_sel": colorref("#FFFFFF"),
-        "col_mi_label_float": colorref("#E2E7F0"),
+        "col_mi_label_float": colorref("#E3E6EC"),
         "col_mi_label_float_sel": colorref("#FFFFFF"),
-        "col_mi_bg": colorref("#8F95A3"),
-        "col_mi_bg2": colorref("#838996"),
-        "col_tr1_itembgsel": colorref("#A8AFBF"),
-        "col_tr2_itembgsel": colorref("#A8AFBF"),
+        "col_mi_bg": colorref("#8A8D94"),
+        "col_mi_bg2": colorref("#7E8188"),
+        "col_tr1_itembgsel": colorref("#A4A8B0"),
+        "col_tr2_itembgsel": colorref("#A4A8B0"),
         "itembg_drawmode": drawmode(0.72),
-        "col_mi_note": colorref("#1D2128"),
+        "col_mi_note": colorref("#191A1D"),
         "col_mi_note_sel": colorref("#FFFFFF"),
-        "col_tr1_peaks": colorref("#1E2229"),
-        "col_tr2_peaks": colorref("#1E2229"),
-        "col_tr1_ps2": colorref("#292E37"),
-        "col_tr2_ps2": colorref("#292E37"),
-        "col_peaksedge": colorref("#232730"),
-        "col_peaksedge2": colorref("#232730"),
-        "col_peaksedgesel": colorref("#16191F"),
-        "col_peaksedgesel2": colorref("#16191F"),
+        "col_tr1_peaks": colorref("#191A1D"),
+        "col_tr2_peaks": colorref("#191A1D"),
+        "col_tr1_ps2": colorref("#232428"),
+        "col_tr2_ps2": colorref("#232428"),
+        "col_peaksedge": colorref("#1D1E22"),
+        "col_peaksedge2": colorref("#1D1E22"),
+        "col_peaksedgesel": colorref("#131417"),
+        "col_peaksedgesel2": colorref("#131417"),
         "cc_chase_drawmode": drawmode(0.25),
         "col_peaksfade": colorref("#88C8F5"),
         "col_peaksfade2": colorref("#7AD0F5"),
         "col_mi_fades": colorref("#DCEEFF"),
         "fadezone_color": colorref("#88C8F5"),
         "fadezone_drawmode": drawmode(0.20),
-        "fadearea_color": colorref("#202329"),
+        "fadearea_color": colorref("#18191B"),
         "fadearea_drawmode": drawmode(0.30),
         "col_mi_fade2": colorref("#A8DCFA"),
         "col_mi_fade2_drawmode": drawmode(0.30),
@@ -1210,21 +1210,21 @@ def build_reapertheme_text(acc: dict) -> str:
         "take_marker_sel": colorref("#FFFFFF"),
         "selitem_tag": colorref("#FFFFFF"),
         "activetake_tag": colorref("#7EDBB7"),
-        # Alternating medium-gray Playlist lanes
-        "col_tr1_bg": colorref("#42454C"),
-        "col_tr2_bg": colorref("#3E4148"),
-        "selcol_tr1_bg": colorref("#4C5059"),
-        "selcol_tr2_bg": colorref("#484C55"),
-        "col_tr1_divline": colorref("#2B2E34"),
-        "col_tr2_divline": colorref("#2B2E34"),
-        "envlane_bg": colorref("#33363D"),
-        "col_envlane1_divline": colorref("#292C31"),
-        "col_envlane2_divline": colorref("#292C31"),
-        "mute_overlay_col": colorref("#202328"),
+        # Alternating coal-gray Playlist lanes
+        "col_tr1_bg": colorref("#343538"),
+        "col_tr2_bg": colorref("#303133"),
+        "selcol_tr1_bg": colorref("#3D3E42"),
+        "selcol_tr2_bg": colorref("#393A3E"),
+        "col_tr1_divline": colorref("#212224"),
+        "col_tr2_divline": colorref("#212224"),
+        "envlane_bg": colorref("#262729"),
+        "col_envlane1_divline": colorref("#1F2022"),
+        "col_envlane2_divline": colorref("#1F2022"),
+        "mute_overlay_col": colorref("#18191B"),
         "mute_overlay_mode": drawmode(0.55),
-        "inactive_take_overlay_col": colorref("#22252B"),
+        "inactive_take_overlay_col": colorref("#1A1B1D"),
         "inactive_take_overlay_mode": drawmode(0.42),
-        "locked_overlay_col": colorref("#202328"),
+        "locked_overlay_col": colorref("#18191B"),
         "locked_overlay_mode": drawmode(0.35),
         "marquee_fill": colorref("#82C4F2"),
         "marquee_drawmode": drawmode(0.18),
@@ -1238,30 +1238,30 @@ def build_reapertheme_text(acc: dict) -> str:
         "areasel_outlinemode": drawmode(0.80),
         "col_cursor": colorref("#F0C878"),
         "col_cursor2": colorref("#E0B460"),
-        "playcursor_color": colorref("#F8FAFC"),
+        "playcursor_color": colorref("#F8F9FB"),
         "playcursor_drawmode": drawmode(0.86),
-        # Bar / beat / subdivision grid lines on medium gray
-        "col_gridlines2": colorref("#1F2227"),
-        "col_gridlines2dm": drawmode(0.72),
-        "col_gridlines3": colorref("#292D33"),
-        "col_gridlines3dm": drawmode(0.52),
-        "col_gridlines": colorref("#31343B"),
-        "col_gridlines1dm": drawmode(0.40),
+        # Bar / beat / subdivision grid lines on coal gray
+        "col_gridlines2": colorref("#19191B"),
+        "col_gridlines2dm": drawmode(0.74),
+        "col_gridlines3": colorref("#212224"),
+        "col_gridlines3dm": drawmode(0.55),
+        "col_gridlines": colorref("#27282B"),
+        "col_gridlines1dm": drawmode(0.42),
         "guideline_color": colorref("#88CCF5"),
         "guideline_drawmode": drawmode(0.78),
-        # Regions / Markers / Tempo lane (lightened & softened)
+        # Regions / Markers / Tempo lane
         "region": colorref("#4A6D94"),
-        "region_lane_bg": colorref("#2B2E34"),
-        "region_lane_text": colorref("#EEF2F8"),
+        "region_lane_bg": colorref("#212224"),
+        "region_lane_text": colorref("#EEF0F5"),
         "region_edge": colorref("#8AC8F2"),
         "region_edge_sel": colorref("#FFFFFF"),
         "marker": colorref("#E8C072"),
-        "marker_lane_bg": colorref("#2D3036"),
+        "marker_lane_bg": colorref("#232426"),
         "marker_lane_text": colorref("#F7E6BA"),
         "marker_edge": colorref("#E8C072"),
         "marker_edge_sel": colorref("#FFFFFF"),
         "col_tsigmark": colorref("#BDA2F2"),
-        "ts_lane_bg": colorref("#2E3138"),
+        "ts_lane_bg": colorref("#242527"),
         "ts_lane_text": colorref("#EAE0FC"),
         "timesig_sel_bg": colorref("#547BA6"),
         # VU & LUFS meters (continuous modern accent bar: col_vudoint=0 disables 1980s scanline stripes)
@@ -1270,105 +1270,105 @@ def build_reapertheme_text(acc: dict) -> str:
         "col_vutop": colorref("#ECC674"),
         "col_vumid": colorref("#8AC8F5"),
         "col_vubot": colorref("#6FA8F2"),
-        "col_vuintcol": colorref("#23262C"),
+        "col_vuintcol": colorref("#1B1C1E"),
         "col_vumidi": colorref("#84C8F5"),
-        "col_vuind1": colorref("#2D3139"),
+        "col_vuind1": colorref("#232427"),
         "col_vuind2": colorref("#76D9B2"),
         "col_vuind3": colorref("#ECC674"),
         "col_vuind4": colorref("#EA737A"),
-        "vu_gr_bgcol": colorref("#2A2E36"),
+        "vu_gr_bgcol": colorref("#212225"),
         "vu_gr_fgcol": colorref("#ECC674"),
         # Inline FX & Send slot text colors
         "mcp_sends_normal": colorref("#D8EEFC"),
-        "mcp_sends_muted": colorref("#A4AEBF"),
+        "mcp_sends_muted": colorref("#A5A9B3"),
         "mcp_send_midihw": colorref("#DED0FA"),
         "mcp_sends_levels": colorref("#84C8F5"),
-        "mcp_fx_normal": colorref("#EEF2F8"),
+        "mcp_fx_normal": colorref("#EEF0F5"),
         "mcp_fx_bypassed": colorref("#F2D28B"),
         "mcp_fx_offlined": colorref("#F29B9F"),
-        "mcp_fxparm_normal": colorref("#DCE3EE"),
-        "mcp_fxparm_bypassed": colorref("#AEB8C9"),
+        "mcp_fxparm_normal": colorref("#DDE0E8"),
+        "mcp_fxparm_bypassed": colorref("#AFB3BD"),
         "mcp_fxparm_offlined": colorref("#F29B9F"),
-        # FL Studio-inspired Slate-Gray Piano Roll palette
-        "midi_rulerbg": colorref("#2C3037"),
-        "midi_rulerfg": colorref("#DCE3EE"),
-        "midi_trackbg1": colorref("#3D424B"),
-        "midi_trackbg2": colorref("#363B43"),
-        "midi_trackbg_outer1": colorref("#2D3139"),
-        "midi_trackbg_outer2": colorref("#292D34"),
-        "midi_selpitch1": colorref("#4C5668"),
-        "midi_selpitch2": colorref("#454F60"),
+        # Coal-Gray Piano Roll palette
+        "midi_rulerbg": colorref("#232427"),
+        "midi_rulerfg": colorref("#DDE0E8"),
+        "midi_trackbg1": colorref("#313235"),
+        "midi_trackbg2": colorref("#2A2B2E"),
+        "midi_trackbg_outer1": colorref("#222326"),
+        "midi_trackbg_outer2": colorref("#1F2022"),
+        "midi_selpitch1": colorref("#3E4046"),
+        "midi_selpitch2": colorref("#37393F"),
         "midi_selbg": colorref("#82C4F2"),
         "midi_selbg_drawmode": drawmode(0.18),
-        "midioct": colorref("#596375"),
-        "midi_grid2": colorref("#1F2329"),
-        "midi_griddm2": drawmode(0.75),
-        "midi_grid3": colorref("#282C33"),
+        "midioct": colorref("#4B4E55"),
+        "midi_grid2": colorref("#18191B"),
+        "midi_griddm2": drawmode(0.76),
+        "midi_grid3": colorref("#202124"),
         "midi_griddm3": drawmode(0.58),
-        "midi_grid1": colorref("#2F343D"),
+        "midi_grid1": colorref("#26272B"),
         "midi_griddm1": drawmode(0.45),
-        "midi_gridhc": colorref("#566173"),
+        "midi_gridhc": colorref("#494C53"),
         "midi_gridhcdm": drawmode(0.85),
-        "midi_gridh": colorref("#2C3038"),
+        "midi_gridh": colorref("#222326"),
         "midi_gridhdm": drawmode(0.60),
-        "midi_ccbut": colorref("#343942"),
-        "midi_ccbut_text": colorref("#E4EAF4"),
-        "midi_ccbut_arrow": colorref("#BAC3D2"),
-        "midi_inline_trackbg1": colorref("#3A3E47"),
-        "midi_inline_trackbg2": colorref("#343840"),
-        "midioct_inline": colorref("#525B6B"),
+        "midi_ccbut": colorref("#2A2B2E"),
+        "midi_ccbut_text": colorref("#E6E8EE"),
+        "midi_ccbut_arrow": colorref("#BABDC6"),
+        "midi_inline_trackbg1": colorref("#2E2F33"),
+        "midi_inline_trackbg2": colorref("#28292C"),
+        "midioct_inline": colorref("#45484F"),
         "midi_endpt": colorref("#ECC674"),
         "midi_notebg": colorref("#6FA8F2"),
         "midi_notefg": colorref("#162030"),
-        "midi_notemute": colorref("#687282"),
-        "midi_notemute_sel": colorref("#B8C1D0"),
-        "midi_itemctl": colorref("#3C424E"),
+        "midi_notemute": colorref("#666972"),
+        "midi_notemute_sel": colorref("#B8BCC6"),
+        "midi_itemctl": colorref("#32343A"),
         "midi_ofsn": colorref("#5B687C"),
         "midi_ofsnsel": colorref("#8AC8F5"),
         "midi_editcurs": colorref("#6FA8F2"),
-        "midi_pkey1": colorref("#E6EBF3"),
-        "midi_pkey2": colorref("#272B33"),
-        "midi_pkey3": colorref("#BDCBE0"),
+        "midi_pkey1": colorref("#E6E8EC"),
+        "midi_pkey2": colorref("#1F2023"),
+        "midi_pkey3": colorref("#BDC4D0"),
         "midi_noteon_flash": colorref("#6FA8F2"),
-        "tcp_list_scrollbar": colorref("#9AA4B8"),
+        "tcp_list_scrollbar": colorref("#9498A2"),
         "tcp_list_scrollbar_mode": drawmode(0.45),
         "tcp_list_scrollbar_mouseover": colorref("#6FA8F2"),
         "tcp_list_scrollbar_mouseover_mode": drawmode(0.85),
-        "mcp_list_scrollbar": colorref("#9AA4B8"),
+        "mcp_list_scrollbar": colorref("#9498A2"),
         "mcp_list_scrollbar_mode": drawmode(0.45),
         "mcp_list_scrollbar_mouseover": colorref("#6FA8F2"),
         "mcp_list_scrollbar_mouseover_mode": drawmode(0.85),
-        "midi_leftbg": colorref("#2D3138"),
-        "midifont_col_light_unsel": colorref("#F5F8FC"),
+        "midi_leftbg": colorref("#222326"),
+        "midifont_col_light_unsel": colorref("#F5F7FA"),
         "midifont_col_dark_unsel": colorref("#15241C"),
         "midifont_mode_unsel": drawmode(0.88),
         "midifont_col_light": colorref("#FFFFFF"),
         "midifont_col_dark": colorref("#241313"),
         "midifont_mode": drawmode(0.92),
-        "midieditorlist_bg": colorref("#2D3138"),
-        "midieditorlist_fg": colorref("#ECF0F7"),
-        "midieditorlist_grid": colorref("#3A3F48"),
+        "midieditorlist_bg": colorref("#222326"),
+        "midieditorlist_fg": colorref("#ECEEF3"),
+        "midieditorlist_grid": colorref("#2F3034"),
         "midieditorlist_selbg": colorref("#3C5C80"),
         "midieditorlist_selfg": colorref("#FFFFFF"),
-        "midieditorlist_seliabg": colorref("#3A3F49"),
-        "midieditorlist_seliafg": colorref("#DCE2EE"),
-        "midieditorlist_bg2": colorref("#32363E"),
-        "midieditorlist_fg2": colorref("#BAC3D2"),
+        "midieditorlist_seliabg": colorref("#303237"),
+        "midieditorlist_seliafg": colorref("#DCE0E8"),
+        "midieditorlist_bg2": colorref("#27282B"),
+        "midieditorlist_fg2": colorref("#BABDC6"),
         "midieditorlist_selbg2": colorref("#355273"),
-        "midieditorlist_selfg2": colorref("#EEF2F8"),
+        "midieditorlist_selfg2": colorref("#EEF0F5"),
         # Media explorer & Dockers
         "col_explorer_sel": colorref("#6EAEE0"),
         "col_explorer_seldm": drawmode(0.32),
         "col_explorer_seledge": colorref("#92CCF7"),
-        "explorer_grid": colorref("#3B404A"),
+        "explorer_grid": colorref("#303136"),
         "explorer_pitchtext": colorref("#A8D8FA"),
-        "docker_shadow": colorref("#202328"),
-        "docker_selface": colorref("#3D424D"),
-        "docker_unselface": colorref("#2C2F36"),
-        "docker_text": colorref("#A4AEBF"),
-        "docker_text_sel": colorref("#F5F8FC"),
-        "docker_bg": colorref("#282B31"),
-        "windowtab_bg": colorref("#282B31"),
+        "docker_shadow": colorref("#18191B"),
+        "docker_selface": colorref("#323338"),
+        "docker_unselface": colorref("#222326"),
+        "docker_text": colorref("#A5A9B3"),
+        "docker_text_sel": colorref("#F5F7FA"),
+        "docker_bg": colorref("#1F2022"),
+        "windowtab_bg": colorref("#1F2022"),
         # All 16 Automation Envelopes: default Volume & 1st FX Parameter follow the Accent color; remaining slots use softened pastels
         "auto_item_unsel": colorref("#6FA8F2"),
         "col_env1": colorref("#6FA8F2"),   # Track Volume — default Accent color
@@ -1393,8 +1393,8 @@ def build_reapertheme_text(acc: dict) -> str:
         "env_item_pan": colorref("#F0BC7A"),
         "env_item_mute": colorref("#EE8D92"),
         "env_item_pitch": colorref("#BFA3F2"),
-        "pinned_track_gap": colorref("#48505E"),
-        "pinned_track_gap_unreachable": colorref("#573B40"),
+        "pinned_track_gap": colorref("#3C3E44"),
+        "pinned_track_gap_unreachable": colorref("#52373B"),
         "pinned_track_gap_mode": drawmode(0.85),
     }
 
@@ -1430,34 +1430,34 @@ def build_reapertheme_text(acc: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-# Flat macOS-style SWELL chrome: combo_bg == combo_bg2 (no Vista two-tone gradient) and
-# *_hilight == *_shadow (clean 1px flat border instead of Win95/Vista 3D raised/sunken bevels!)
+# Flat macOS-style SWELL chrome in neutral coal gray: combo_bg == combo_bg2 (no Vista two-tone gradient)
+# and *_hilight == *_shadow (clean 1px flat border instead of Win95/Vista 3D raised/sunken bevels!)
 SWELL_NEUTRAL = [
-    ("_3dface", "#34373D"), ("_3dshadow", "#3F444E"), ("_3dhilight", "#3F444E"), ("_3ddkshadow", "#2B2E35"),
-    ("button_bg", "#3E434E"), ("button_text", "#F4F6FA"), ("button_text_disabled", "#858D9C"),
-    ("button_shadow", "#4B515F"), ("button_hilight", "#4B515F"),
-    ("checkbox_text", "#F4F6FA"), ("checkbox_text_disabled", "#858D9C"), ("checkbox_inter", "#484E5A"), ("checkbox_bg", "#292C33"),
-    ("scrollbar", "#2E3137"), ("scrollbar_fg", "#747D8E"), ("scrollbar_bg", "#2E3137"),
-    ("edit_bg", "#282B32"), ("edit_bg_disabled", "#32353B"), ("edit_text", "#F5F7FB"), ("edit_text_disabled", "#858D9C"),
-    ("edit_text_sel", "#FFFFFF"), ("edit_hilight", "#434955"), ("edit_shadow", "#434955"),
-    ("info_bk", "#3A3F48"), ("info_text", "#F5F7FB"),
-    ("menu_bg", "#32363D"), ("menu_shadow", "#3F444E"), ("menu_hilight", "#3F444E"), ("menu_text", "#F2F5FA"),
-    ("menu_text_disabled", "#808896"), ("menu_text_sel", "#FFFFFF"), ("menu_scroll", "#525866"),
-    ("menu_scroll_arrow", "#C5CCD8"), ("menu_submenu_arrow", "#BAC2D0"),
-    ("menubar_bg", "#2B2E34"), ("menubar_text", "#E6EAF2"), ("menubar_text_disabled", "#7E8694"),
-    ("menubar_bg_sel", "#3E444F"), ("menubar_text_sel", "#FFFFFF"),
-    ("trackbar_track", "#272A31"), ("trackbar_mark", "#4A505D"), ("trackbar_knob", "#DCE2EE"),
-    ("label_text", "#EEF1F7"), ("label_text_disabled", "#858D9C"),
-    ("combo_text", "#F4F6FA"), ("combo_text_disabled", "#858D9C"), ("combo_bg", "#3E434E"), ("combo_bg2", "#3E434E"),
-    ("combo_shadow", "#4B515F"), ("combo_hilight", "#4B515F"), ("combo_arrow", "#DCE2EE"), ("combo_arrow_press", "#FFFFFF"),
-    ("listview_bg", "#2C2F36"), ("listview_text", "#EEF1F7"), ("listview_text_sel", "#FFFFFF"),
-    ("listview_bg_sel_inactive", "#3E434D"), ("listview_text_sel_inactive", "#E2E6EF"), ("listview_grid", "#363A43"),
-    ("listview_hdr_arrow", "#C5CCD8"), ("listview_hdr_shadow", "#424752"), ("listview_hdr_hilight", "#424752"),
-    ("listview_hdr_bg", "#343840"), ("listview_hdr_text", "#D4DAE6"),
-    ("treeview_bg", "#2C2F36"), ("treeview_text", "#EEF1F7"), ("treeview_text_sel", "#FFFFFF"),
-    ("treeview_bg_sel_inactive", "#3E434D"), ("treeview_text_sel_inactive", "#E2E6EF"), ("treeview_arrow", "#BAC2D0"),
-    ("tab_shadow", "#454B57"), ("tab_hilight", "#454B57"), ("tab_text", "#EEF1F7"),
-    ("group_text", "#D0D7E3"), ("group_shadow", "#414652"), ("group_hilight", "#414652"),
+    ("_3dface", "#2A2B2D"), ("_3dshadow", "#36383C"), ("_3dhilight", "#36383C"), ("_3ddkshadow", "#202123"),
+    ("button_bg", "#343539"), ("button_text", "#F4F5F8"), ("button_text_disabled", "#82858E"),
+    ("button_shadow", "#424449"), ("button_hilight", "#424449"),
+    ("checkbox_text", "#F4F5F8"), ("checkbox_text_disabled", "#82858E"), ("checkbox_inter", "#3D3F44"), ("checkbox_bg", "#212224"),
+    ("scrollbar", "#232426"), ("scrollbar_fg", "#6A6D75"), ("scrollbar_bg", "#232426"),
+    ("edit_bg", "#202123"), ("edit_bg_disabled", "#28292C"), ("edit_text", "#F5F6F9"), ("edit_text_disabled", "#82858E"),
+    ("edit_text_sel", "#FFFFFF"), ("edit_hilight", "#393B40"), ("edit_shadow", "#393B40"),
+    ("info_bk", "#303135"), ("info_text", "#F5F6F9"),
+    ("menu_bg", "#28292C"), ("menu_shadow", "#36383C"), ("menu_hilight", "#36383C"), ("menu_text", "#F2F4F7"),
+    ("menu_text_disabled", "#7E818A"), ("menu_text_sel", "#FFFFFF"), ("menu_scroll", "#474950"),
+    ("menu_scroll_arrow", "#C5C8D0"), ("menu_submenu_arrow", "#BABDC6"),
+    ("menubar_bg", "#222325"), ("menubar_text", "#E6E8EE"), ("menubar_text_disabled", "#7B7E87"),
+    ("menubar_bg_sel", "#34363A"), ("menubar_text_sel", "#FFFFFF"),
+    ("trackbar_track", "#1F2022"), ("trackbar_mark", "#404248"), ("trackbar_knob", "#DCE0E8"),
+    ("label_text", "#EEF0F4"), ("label_text_disabled", "#82858E"),
+    ("combo_text", "#F4F5F8"), ("combo_text_disabled", "#82858E"), ("combo_bg", "#343539"), ("combo_bg2", "#343539"),
+    ("combo_shadow", "#424449"), ("combo_hilight", "#424449"), ("combo_arrow", "#DCE0E8"), ("combo_arrow_press", "#FFFFFF"),
+    ("listview_bg", "#232427"), ("listview_text", "#EEF0F4"), ("listview_text_sel", "#FFFFFF"),
+    ("listview_bg_sel_inactive", "#323438"), ("listview_text_sel_inactive", "#E2E4EB"), ("listview_grid", "#2D2E32"),
+    ("listview_hdr_arrow", "#C5C8D0"), ("listview_hdr_shadow", "#37393E"), ("listview_hdr_hilight", "#37393E"),
+    ("listview_hdr_bg", "#2A2B2E"), ("listview_hdr_text", "#D4D7DF"),
+    ("treeview_bg", "#232427"), ("treeview_text", "#EEF0F4"), ("treeview_text_sel", "#FFFFFF"),
+    ("treeview_bg_sel_inactive", "#323438"), ("treeview_text_sel_inactive", "#E2E4EB"), ("treeview_arrow", "#BABDC6"),
+    ("tab_shadow", "#3B3D42"), ("tab_hilight", "#3B3D42"), ("tab_text", "#EEF0F4"),
+    ("group_text", "#D0D3DC"), ("group_shadow", "#36383D"), ("group_hilight", "#36383D"),
 ]
 
 
@@ -1518,13 +1518,13 @@ tcp_voltext_flags 12
 mcp_voltext_flags 5
 mcp_master_voltext_flags 5
 
-tcp_vol_zeroline FF788296
-tcp_pan_zeroline 99788296
-mcp_vol_zeroline FF788296
-mcp_pan_zeroline 99788296
-trans_speed_zeroline 99788296
-gen_vol_zeroline FF788296
-gen_pan_zeroline FF788296
+tcp_vol_zeroline FF6E7178
+tcp_pan_zeroline 996E7178
+mcp_vol_zeroline FF6E7178
+mcp_pan_zeroline 996E7178
+trans_speed_zeroline 996E7178
+gen_vol_zeroline FF6E7178
+gen_pan_zeroline FF6E7178
 
 misc_dpi_translate 50 100
 misc_dpi_translate 134 150
@@ -1565,14 +1565,14 @@ macro drawUmbraTcp Scale
     set font_bold Scale==1 [3] Scale==1.5 [8]  [13]
     set font_val  Scale==1 [4] Scale==1.5 [9]  [14]
 
-    ; Track color, lifted a little toward white so it reads clearly on gray
-    set soft_tr    + 58 * 0.76 trackcolor_r
-    set soft_tg    + 60 * 0.76 trackcolor_g
-    set soft_tb    + 64 * 0.76 trackcolor_b
-    ; Panel color: the track color (lifted toward white) over studio gray, brighter when selected
-    set base_r     ?track_selected 76 60
-    set base_g     ?track_selected 81 64
-    set base_b     ?track_selected 91 72
+    ; Track color, lifted a little toward white so it reads clearly on coal gray
+    set soft_tr    + 48 * 0.76 trackcolor_r
+    set soft_tg    + 49 * 0.76 trackcolor_g
+    set soft_tb    + 51 * 0.76 trackcolor_b
+    ; Panel color: the track color (lifted toward white) over coal gray, brighter when selected
+    set base_r     ?track_selected 64 48
+    set base_g     ?track_selected 65 49
+    set base_b     ?track_selected 69 52
     set t_ratio    ?trackcolor_valid / umbra_tcp_tint 100 0
     set boost      ?track_selected * umbra_tcp_sel_boost 0.7 0
     set bg_r       + + * base_r - 1 t_ratio * soft_tr t_ratio boost
@@ -1811,7 +1811,7 @@ macro drawUmbraTcp Scale
 
     custom tcp.custom.bottomDiv
     set tcp.custom.bottomDiv [indent_px div_y pnl_w 1]
-    set tcp.custom.bottomDiv.color [0 0 0 0 43 46 52 255]
+    set tcp.custom.bottomDiv.color [0 0 0 0 29 30 31 255]
 
     custom tcp.custom.selStrip
     set show_sel   !umbra_tcp_sel_bar 0 !track_selected 0 1
@@ -1828,7 +1828,7 @@ macro drawUmbraTcp Scale
 
     custom tcp.custom.indentWell
     set tcp.custom.indentWell [0 0 indent_px h]
-    set tcp.custom.indentWell.color [0 0 0 0 43 46 52 255]
+    set tcp.custom.indentWell.color [0 0 0 0 29 30 31 255]
 
     custom tcp.custom.panelBg
     set tcp.custom.panelBg [indent_px 0 pnl_w h]
@@ -1910,7 +1910,7 @@ macro drawUmbraMasterTcp Scale
 
     custom master.tcp.custom.bg
     set master.tcp.custom.bg [0 0 w h]
-    set master.tcp.custom.bg.color [0 0 0 0 64 68 77 255]
+    set master.tcp.custom.bg.color [0 0 0 0 50 51 55 255]
 endmacro
 
 drawUmbraMasterTcp 1.0
@@ -1967,15 +1967,15 @@ macro drawUmbraEnvcp Scale
     set pnl_w - w indent_px
     custom envcp.custom.div
     set envcp.custom.div [indent_px div_y pnl_w 1]
-    set envcp.custom.div.color [0 0 0 0 34 37 43 230]
+    set envcp.custom.div.color [0 0 0 0 23 24 26 230]
 
     custom envcp.custom.indentBg
     set envcp.custom.indentBg [0 0 indent_px h]
-    set envcp.custom.indentBg.color [0 0 0 0 43 46 52 255]
+    set envcp.custom.indentBg.color [0 0 0 0 29 30 31 255]
 
     custom envcp.custom.bg
     set envcp.custom.bg [indent_px 0 pnl_w h]
-    set envcp.custom.bg.color [0 0 0 0 56 60 67 255]
+    set envcp.custom.bg.color [0 0 0 0 43 44 47 255]
 endmacro
 
 drawUmbraEnvcp 1.0
@@ -2011,14 +2011,14 @@ macro drawUmbraMcp Scale
     set s58 * Scale 58
     set s59 * Scale 59
 
-    ; Track color, lifted a little toward white so it reads clearly on gray
-    set soft_tr    + 58 * 0.76 trackcolor_r
-    set soft_tg    + 60 * 0.76 trackcolor_g
-    set soft_tb    + 64 * 0.76 trackcolor_b
-    ; Strip color: the track color (lifted toward white) over studio gray, brighter when selected
-    set base_r     ?track_selected 70 52
-    set base_g     ?track_selected 75 56
-    set base_b     ?track_selected 85 63
+    ; Track color, lifted a little toward white so it reads clearly on coal gray
+    set soft_tr    + 48 * 0.76 trackcolor_r
+    set soft_tg    + 49 * 0.76 trackcolor_g
+    set soft_tb    + 51 * 0.76 trackcolor_b
+    ; Strip color: the track color (lifted toward white) over coal gray, brighter when selected
+    set base_r     ?track_selected 58 42
+    set base_g     ?track_selected 59 43
+    set base_b     ?track_selected 63 46
     set t_ratio    ?trackcolor_valid / umbra_mcp_tint 100 0
     set bg_r       + * base_r - 1 t_ratio * soft_tr t_ratio
     set bg_g       + * base_g - 1 t_ratio * soft_tg t_ratio
@@ -2107,11 +2107,11 @@ macro drawUmbraMcp Scale
     set div_x - strip_w 1
     custom mcp.custom.colorBar
     set mcp.custom.colorBar [0 cb_y strip_w s5]
-    set mcp.custom.colorBar.color ?trackcolor_valid [0 0 0 0 soft_tr soft_tg soft_tb 255] [0 0 0 0 118 128 146 255]
+    set mcp.custom.colorBar.color ?trackcolor_valid [0 0 0 0 soft_tr soft_tg soft_tb 255] [0 0 0 0 108 112 120 255]
 
     custom mcp.custom.rightDiv
     set mcp.custom.rightDiv [div_x 0 1 h]
-    set mcp.custom.rightDiv.color [0 0 0 0 34 37 43 255]
+    set mcp.custom.rightDiv.color [0 0 0 0 24 25 27 255]
 
     custom mcp.custom.bg
     set mcp.custom.bg [0 0 strip_w h]
@@ -2207,11 +2207,11 @@ macro drawUmbraMasterMcp Scale
 
     custom master.mcp.custom.div
     set master.mcp.custom.div [div_x 0 1 h]
-    set master.mcp.custom.div.color [0 0 0 0 34 37 43 255]
+    set master.mcp.custom.div.color [0 0 0 0 24 25 27 255]
 
     custom master.mcp.custom.bg
     set master.mcp.custom.bg [0 0 strip_w h]
-    set master.mcp.custom.bg.color [0 0 0 0 62 66 75 255]
+    set master.mcp.custom.bg.color [0 0 0 0 48 49 53 255]
 endmacro
 
 drawUmbraMasterMcp 1.0
@@ -2308,11 +2308,11 @@ macro drawUmbraTransport Scale
 
     custom trans.custom.topBorder
     set trans.custom.topBorder [0 0 w 1]
-    set trans.custom.topBorder.color [0 0 0 0 76 82 94 255]
+    set trans.custom.topBorder.color [0 0 0 0 58 60 65 255]
 
     custom trans.custom.bg
     set trans.custom.bg [0 0 w h]
-    set trans.custom.bg.color [0 0 0 0 46 49 56 255]
+    set trans.custom.bg.color [0 0 0 0 32 33 34 255]
 endmacro
 
 drawUmbraTransport 1.0

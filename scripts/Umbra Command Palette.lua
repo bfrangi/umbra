@@ -261,9 +261,9 @@ local function draw_key_pill(dl, x, y, text, tint_u32)
   ImGui.PushFont(ctx, font_key)
   local tw, th = ImGui.CalcTextSize(ctx, text)
   local pw, ph = tw + 12, th + 6
-  ImGui.DrawList_AddRectFilled(dl, x, y, x + pw, y + ph, tint_u32 or 0x434A59FF, 4.0)
-  ImGui.DrawList_AddRect(dl, x, y, x + pw, y + ph, 0x5E687DFF, 4.0, 0, 1.0)
-  ImGui.DrawList_AddText(dl, x + 6, y + 3, 0xF5F8FFFF, text)
+  ImGui.DrawList_AddRectFilled(dl, x, y, x + pw, y + ph, tint_u32 or 0x33353AFF, 4.0)
+  ImGui.DrawList_AddRect(dl, x, y, x + pw, y + ph, 0x4A4D55FF, 4.0, 0, 1.0)
+  ImGui.DrawList_AddText(dl, x + 6, y + 3, 0xF5F7FAFF, text)
   ImGui.PopFont(ctx)
   return pw, ph
 end
@@ -368,13 +368,13 @@ local function loop()
             local kw = ImGui.CalcTextSize(ctx, it.key) + 12
             ImGui.PopFont(ctx)
             right_x = right_x - kw
-            draw_key_pill(dl, right_x, ry + 3, it.key, 0x454D5EFF)
+            draw_key_pill(dl, right_x, ry + 3, it.key, 0x35373DFF)
             right_x = right_x - 6
           end
           if it.badge and it.badge ~= "" then
-            local b_col = (it.badge == "ON" and UI.accent_u32(255, 0.42, 46, 50, 56))
-                       or (it.badge == "OFF" and 0x5E3A42FF)
-                       or 0x4A5162FF
+            local b_col = (it.badge == "ON" and UI.accent_u32(255, 0.42, 36, 37, 40))
+                       or (it.badge == "OFF" and 0x54343BFF)
+                       or 0x3A3C42FF
             ImGui.PushFont(ctx, font_key)
             local bw = ImGui.CalcTextSize(ctx, it.badge) + 12
             ImGui.PopFont(ctx)
@@ -405,9 +405,9 @@ local function loop()
           if #words == 0 or matches_all(hay, words) then
             local rx, ry = ImGui.GetCursorScreenPos(ctx)
             ImGui.Dummy(ctx, 600, 25)
-            local pw = draw_key_pill(dl, rx + 4, ry + 2, cw.key, UI.accent_u32(255, 0.32, 46, 50, 56))
-            ImGui.DrawList_AddText(dl, rx + math.max(138, pw + 14), ry + 4, 0x8A96AAFF, "[" .. cw.scope .. "]")
-            ImGui.DrawList_AddText(dl, rx + 232, ry + 4, 0xE8EEF8FF, cw.desc)
+            local pw = draw_key_pill(dl, rx + 4, ry + 2, cw.key, UI.accent_u32(255, 0.32, 36, 37, 40))
+            ImGui.DrawList_AddText(dl, rx + math.max(138, pw + 14), ry + 4, 0x9498A3FF, "[" .. cw.scope .. "]")
+            ImGui.DrawList_AddText(dl, rx + 232, ry + 4, 0xEAECEFFF, cw.desc)
           end
         end
 
@@ -425,9 +425,9 @@ local function loop()
           if #words == 0 or matches_all(bs.search, words) then
             local rx, ry = ImGui.GetCursorScreenPos(ctx)
             ImGui.Dummy(ctx, 600, 24)
-            local pw = draw_key_pill(dl, rx + 4, ry + 2, bs.key, 0x222834FF)
-            ImGui.DrawList_AddText(dl, rx + math.max(138, pw + 14), ry + 4, 0x7C879BFF, bs.sec_label)
-            ImGui.DrawList_AddText(dl, rx + 250, ry + 4, 0xD4DCE8FF, bs.title)
+            local pw = draw_key_pill(dl, rx + 4, ry + 2, bs.key, 0x1C1D20FF)
+            ImGui.DrawList_AddText(dl, rx + math.max(138, pw + 14), ry + 4, 0x868A94FF, bs.sec_label)
+            ImGui.DrawList_AddText(dl, rx + 250, ry + 4, 0xD6D9E0FF, bs.title)
             shown = shown + 1
             if shown >= 200 then break end
           end

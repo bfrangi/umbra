@@ -1,9 +1,9 @@
 checkbox_fg #6CCEC2
 edit_cursor #A0E0D7
-edit_bg_sel #4D8C88
-menu_bg_sel #497979
+edit_bg_sel #498781
+menu_bg_sel #44736F
 progress #6CCEC2
-listview_bg_sel #497979
-treeview_bg_sel #497979
+listview_bg_sel #44736F
+treeview_bg_sel #44736F
 focusrect #6CCEC2
-focus_hilight #447271
+focus_hilight #3F6A66

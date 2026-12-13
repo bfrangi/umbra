@@ -23,13 +23,13 @@ tcp_voltext_flags 12
 mcp_voltext_flags 5
 mcp_master_voltext_flags 5
 
-tcp_vol_zeroline FF788296
-tcp_pan_zeroline 99788296
-mcp_vol_zeroline FF788296
-mcp_pan_zeroline 99788296
-trans_speed_zeroline 99788296
-gen_vol_zeroline FF788296
-gen_pan_zeroline FF788296
+tcp_vol_zeroline FF6E7178
+tcp_pan_zeroline 996E7178
+mcp_vol_zeroline FF6E7178
+mcp_pan_zeroline 996E7178
+trans_speed_zeroline 996E7178
+gen_vol_zeroline FF6E7178
+gen_pan_zeroline FF6E7178
 
 misc_dpi_translate 50 100
 misc_dpi_translate 134 150
@@ -70,14 +70,14 @@ macro drawUmbraTcp Scale
     set font_bold Scale==1 [3] Scale==1.5 [8]  [13]
     set font_val  Scale==1 [4] Scale==1.5 [9]  [14]
 
-    ; Track color, lifted a little toward white so it reads clearly on gray
-    set soft_tr    + 58 * 0.76 trackcolor_r
-    set soft_tg    + 60 * 0.76 trackcolor_g
-    set soft_tb    + 64 * 0.76 trackcolor_b
-    ; Panel color: the track color (lifted toward white) over studio gray, brighter when selected
-    set base_r     ?track_selected 76 60
-    set base_g     ?track_selected 81 64
-    set base_b     ?track_selected 91 72
+    ; Track color, lifted a little toward white so it reads clearly on coal gray
+    set soft_tr    + 48 * 0.76 trackcolor_r
+    set soft_tg    + 49 * 0.76 trackcolor_g
+    set soft_tb    + 51 * 0.76 trackcolor_b
+    ; Panel color: the track color (lifted toward white) over coal gray, brighter when selected
+    set base_r     ?track_selected 64 48
+    set base_g     ?track_selected 65 49
+    set base_b     ?track_selected 69 52
     set t_ratio    ?trackcolor_valid / umbra_tcp_tint 100 0
     set boost      ?track_selected * umbra_tcp_sel_boost 0.7 0
     set bg_r       + + * base_r - 1 t_ratio * soft_tr t_ratio boost
@@ -307,7 +307,7 @@ macro drawUmbraTcp Scale
 
     custom tcp.custom.bottomDiv
     set tcp.custom.bottomDiv [indent_px div_y pnl_w 1]
-    set tcp.custom.bottomDiv.color [0 0 0 0 43 46 52 255]
+    set tcp.custom.bottomDiv.color [0 0 0 0 29 30 31 255]
 
     custom tcp.custom.selStrip
     set show_sel   !umbra_tcp_sel_bar 0 !track_selected 0 1
@@ -324,7 +324,7 @@ macro drawUmbraTcp Scale
 
     custom tcp.custom.indentWell
     set tcp.custom.indentWell [0 0 indent_px h]
-    set tcp.custom.indentWell.color [0 0 0 0 43 46 52 255]
+    set tcp.custom.indentWell.color [0 0 0 0 29 30 31 255]
 
     custom tcp.custom.panelBg
     set tcp.custom.panelBg [indent_px 0 pnl_w h]
@@ -406,7 +406,7 @@ macro drawUmbraMasterTcp Scale
 
     custom master.tcp.custom.bg
     set master.tcp.custom.bg [0 0 w h]
-    set master.tcp.custom.bg.color [0 0 0 0 64 68 77 255]
+    set master.tcp.custom.bg.color [0 0 0 0 50 51 55 255]
 endmacro
 
 drawUmbraMasterTcp 1.0
@@ -463,15 +463,15 @@ macro drawUmbraEnvcp Scale
     set pnl_w - w indent_px
     custom envcp.custom.div
     set envcp.custom.div [indent_px div_y pnl_w 1]
-    set envcp.custom.div.color [0 0 0 0 34 37 43 230]
+    set envcp.custom.div.color [0 0 0 0 23 24 26 230]
 
     custom envcp.custom.indentBg
     set envcp.custom.indentBg [0 0 indent_px h]
-    set envcp.custom.indentBg.color [0 0 0 0 43 46 52 255]
+    set envcp.custom.indentBg.color [0 0 0 0 29 30 31 255]
 
     custom envcp.custom.bg
     set envcp.custom.bg [indent_px 0 pnl_w h]
-    set envcp.custom.bg.color [0 0 0 0 56 60 67 255]
+    set envcp.custom.bg.color [0 0 0 0 43 44 47 255]
 endmacro
 
 drawUmbraEnvcp 1.0
@@ -507,14 +507,14 @@ macro drawUmbraMcp Scale
     set s58 * Scale 58
     set s59 * Scale 59
 
-    ; Track color, lifted a little toward white so it reads clearly on gray
-    set soft_tr    + 58 * 0.76 trackcolor_r
-    set soft_tg    + 60 * 0.76 trackcolor_g
-    set soft_tb    + 64 * 0.76 trackcolor_b
-    ; Strip color: the track color (lifted toward white) over studio gray, brighter when selected
-    set base_r     ?track_selected 70 52
-    set base_g     ?track_selected 75 56
-    set base_b     ?track_selected 85 63
+    ; Track color, lifted a little toward white so it reads clearly on coal gray
+    set soft_tr    + 48 * 0.76 trackcolor_r
+    set soft_tg    + 49 * 0.76 trackcolor_g
+    set soft_tb    + 51 * 0.76 trackcolor_b
+    ; Strip color: the track color (lifted toward white) over coal gray, brighter when selected
+    set base_r     ?track_selected 58 42
+    set base_g     ?track_selected 59 43
+    set base_b     ?track_selected 63 46
     set t_ratio    ?trackcolor_valid / umbra_mcp_tint 100 0
     set bg_r       + * base_r - 1 t_ratio * soft_tr t_ratio
     set bg_g       + * base_g - 1 t_ratio * soft_tg t_ratio
@@ -603,11 +603,11 @@ macro drawUmbraMcp Scale
     set div_x - strip_w 1
     custom mcp.custom.colorBar
     set mcp.custom.colorBar [0 cb_y strip_w s5]
-    set mcp.custom.colorBar.color ?trackcolor_valid [0 0 0 0 soft_tr soft_tg soft_tb 255] [0 0 0 0 118 128 146 255]
+    set mcp.custom.colorBar.color ?trackcolor_valid [0 0 0 0 soft_tr soft_tg soft_tb 255] [0 0 0 0 108 112 120 255]
 
     custom mcp.custom.rightDiv
     set mcp.custom.rightDiv [div_x 0 1 h]
-    set mcp.custom.rightDiv.color [0 0 0 0 34 37 43 255]
+    set mcp.custom.rightDiv.color [0 0 0 0 24 25 27 255]
 
     custom mcp.custom.bg
     set mcp.custom.bg [0 0 strip_w h]
@@ -703,11 +703,11 @@ macro drawUmbraMasterMcp Scale
 
     custom master.mcp.custom.div
     set master.mcp.custom.div [div_x 0 1 h]
-    set master.mcp.custom.div.color [0 0 0 0 34 37 43 255]
+    set master.mcp.custom.div.color [0 0 0 0 24 25 27 255]
 
     custom master.mcp.custom.bg
     set master.mcp.custom.bg [0 0 strip_w h]
-    set master.mcp.custom.bg.color [0 0 0 0 62 66 75 255]
+    set master.mcp.custom.bg.color [0 0 0 0 48 49 53 255]
 endmacro
 
 drawUmbraMasterMcp 1.0
@@ -804,11 +804,11 @@ macro drawUmbraTransport Scale
 
     custom trans.custom.topBorder
     set trans.custom.topBorder [0 0 w 1]
-    set trans.custom.topBorder.color [0 0 0 0 76 82 94 255]
+    set trans.custom.topBorder.color [0 0 0 0 58 60 65 255]
 
     custom trans.custom.bg
     set trans.custom.bg [0 0 w h]
-    set trans.custom.bg.color [0 0 0 0 46 49 56 255]
+    set trans.custom.bg.color [0 0 0 0 32 33 34 255]
 endmacro
 
 drawUmbraTransport 1.0

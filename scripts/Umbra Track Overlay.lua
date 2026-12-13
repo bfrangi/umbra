@@ -198,12 +198,12 @@ local function draw_badge(dl, tr, lv, hold_db, x1, y1, x2, y2, opts)
   local py2 = py1 + pill_h
 
   local bg_a = has_signal and math.floor(228 * alpha) or math.floor(165 * alpha)
-  ImGui.DrawList_AddRectFilled(dl, px1, py1, px2, py2, UI.rgba_u32(40, 43, 50, bg_a), pill_h * 0.5)
+  ImGui.DrawList_AddRectFilled(dl, px1, py1, px2, py2, UI.rgba_u32(29, 30, 33, bg_a), pill_h * 0.5)
   ImGui.DrawList_AddRect(dl, px1, py1, px2, py2, UI.rgba_u32(tr_r, tr_g, tr_b, math.floor((has_signal and 235 or 130) * alpha)), pill_h * 0.5, 0, 1.2)
 
   local dr, dg, db = acc_r, acc_g, acc_b
   if not has_signal then
-    dr, dg, db = 150, 158, 172
+    dr, dg, db = 148, 152, 160
   elseif hold_db >= -0.1 then
     dr, dg, db = 238, 118, 124
   elseif hold_db >= -2.0 or lv.db >= -7.0 then

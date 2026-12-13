@@ -45,7 +45,7 @@ end
 
 local PRESETS = {
   {
-    label = "Studio Gray (Default)",
+    label = "Coal Gray (Default)",
     params = {
       umbra_folder_indent = 16, umbra_folder_mode = 0, umbra_folder_lines = 0,
       umbra_tcp_tint = 75, umbra_tcp_sel_boost = 18, umbra_tcp_sel_bar = 1,
