@@ -156,15 +156,17 @@ for line in kb:gmatch("[^\r\n]+") do
   fl, vk = tonumber(fl), tonumber(vk)
   local drop = false
   if fl == 1 and vk and ((vk >= 112 and vk <= 114) or (vk >= 116 and vk <= 120)) then drop = true end
+  if fl == 5 and vk == 114 then drop = true end
   if fl == 9 and (vk == 75 or vk == 72) then drop = true end
   if fl == 255 and vk and vk >= 248 and vk <= 253 then drop = true end
   if not drop then filtered[#filtered + 1] = line end
 end
 
 -- Approved bindings ONLY:
---   F1 (112) = Playlist / Arrange (and closes Piano Roll back to Playlist)
---   F2 (113) = Piano Roll toggle (removes old F2 Item Properties)
---   F3 (114) = Mixer toggle (removes old F3 MIDI Panic in Main & Piano Roll)
+--   F1 (112)       = Playlist / Arrange (and closes Piano Roll back to Playlist)
+--   F2 (113)       = Piano Roll toggle (removes old F2 Item Properties)
+--   F3 (114)       = Mixer toggle (passes through from Piano Roll too)
+--   Shift+F3 (5,114) = Dock / float Mixer rack (passes through from Piano Roll too)
 --   Ctrl+H (9, 72) = MIDI Panic (Main + Piano Roll)
 --   Ctrl+K (9, 75) = Umbra Command Palette & Cheat-Sheet (Main + Piano Roll)
 --   Mousewheel (255, 248..253) in Playlist (0) & Piano Roll (32060):
@@ -177,9 +179,11 @@ local focus_cmd = reaper.NamedCommandLookup("_BR_FOCUS_ARRANGE_WND") > 0 and "_B
 filtered[#filtered + 1] = "KEY 1 112 " .. focus_cmd .. " 0"
 filtered[#filtered + 1] = "KEY 1 113 40153 0"
 filtered[#filtered + 1] = "KEY 1 114 40078 0"
+filtered[#filtered + 1] = "KEY 5 114 40083 0"
 filtered[#filtered + 1] = "KEY 1 112 2 32060"
 filtered[#filtered + 1] = "KEY 1 113 2 32060"
-filtered[#filtered + 1] = "KEY 1 114 0 32060"
+filtered[#filtered + 1] = "KEY 1 114 40401 32060"
+filtered[#filtered + 1] = "KEY 5 114 40401 32060"
 filtered[#filtered + 1] = "KEY 1 114 0 32061"
 filtered[#filtered + 1] = "KEY 9 72 40345 0"
 filtered[#filtered + 1] = "KEY 9 72 40435 32060"
@@ -199,7 +203,7 @@ filtered[#filtered + 1] = "KEY 255 250 999 32060"
 filtered[#filtered + 1] = "KEY 255 251 0 32060"
 
 write_bin(kb_path, table.concat(filtered, "\n") .. "\n")
-done[#done + 1] = "- Configured shortcuts & wheel: Ctrl+K, F1/F2/F3, Ctrl+H, Scroll (up/down), Ctrl+Scroll (zoom time), Shift+Scroll (scroll time), Ctrl+Shift+Scroll (zoom vertical)"
+done[#done + 1] = "- Configured shortcuts & wheel: Ctrl+K, F1/F2/F3, Shift+F3, Ctrl+H, Scroll (up/down), Ctrl+Scroll (zoom time), Shift+Scroll (scroll time), Ctrl+Shift+Scroll (zoom vertical)"
 
 if not UMBRA_SETUP_NO_DIALOG then
   reaper.MB(table.concat(done, "\n") .. "\n\nRestart REAPER once to activate the updated keyboard shortcuts and menu colors.", TITLE, 0)

@@ -98,11 +98,8 @@ local function build_umbra_commands()
     {
       title = "Mixer: Detach / Dock Mixer Rack (Toggle Floating Window)",
       badge = reaper.GetToggleCommandState(40083) == 1 and "DOCKED" or "FLOATING",
-      key   = "",
+      key   = "Shift+F3",
       run   = function()
-        if reaper.GetToggleCommandState(40078) == 0 then
-          reaper.Main_OnCommand(40078, 0)
-        end
         reaper.Main_OnCommand(40083, 0)
       end,
       stay  = true,
@@ -246,6 +243,7 @@ local CORE_WORKFLOW = {
   { key = "F1",                 scope = "Windows",    desc = "Focus Playlist (Arrange timeline) — also closes Piano Roll" },
   { key = "F2",                 scope = "Windows",    desc = "Open / close Piano Roll on selected MIDI clip" },
   { key = "F3",                 scope = "Windows",    desc = "Show / hide Mixer" },
+  { key = "Shift+F3",           scope = "Windows",    desc = "Dock / float Mixer rack (toggle docked vs separate window)" },
   { key = "Ctrl+H",             scope = "Anywhere",   desc = "MIDI Panic — immediately stop all stuck synth notes (like FL Studio)" },
   { key = "Scroll",             scope = "Anywhere",   desc = "Scroll vertically (tracks up/down, or Piano Roll pitch rows)" },
   { key = "Ctrl+Scroll",        scope = "Anywhere",   desc = "Zoom horizontally (time scale)" },
