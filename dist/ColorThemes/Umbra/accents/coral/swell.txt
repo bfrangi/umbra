@@ -1,0 +1,9 @@
+checkbox_fg #EE9A8B
+edit_cursor #F4BDB3
+edit_bg_sel #93645F
+menu_bg_sel #7B5A59
+progress #EE9A8B
+listview_bg_sel #7B5A59
+treeview_bg_sel #7B5A59
+focusrect #EE9A8B
+focus_hilight #725451

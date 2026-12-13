@@ -1,0 +1,9 @@
+blue|Blue|125 177 243
+sky|Sky|114 201 238
+indigo|Indigo|152 162 243
+violet|Violet|185 161 240
+teal|Teal|108 206 194
+green|Green|142 209 152
+amber|Amber|233 191 116
+coral|Coral|238 154 139
+pink|Pink|235 159 198

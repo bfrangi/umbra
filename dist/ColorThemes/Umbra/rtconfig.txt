@@ -1,0 +1,824 @@
+; Umbra Theme for REAPER 7+
+; Minimal studio-gray, responsive WALTER configuration with nested folder hierarchy & inline FX/Sends.
+; License: MIT
+
+version 7.0
+use_pngs 1
+use_overlays 0
+tcp_showborders 0
+mcp_showborders 0
+trans_showborders 0
+peaksedges 0
+tinttcp 332
+tcp_folderindent 0
+tcp_heights 4 28 58 64
+tcp_master_minheight 44
+envcp_min_height 28
+mcp_min_height 240 84
+tcp_vupeakwidth 2
+mcp_vupeakheight 2
+mcp_mastervupeakheight 3
+no_meter_reclbl 1
+tcp_voltext_flags 12
+mcp_voltext_flags 5
+mcp_master_voltext_flags 5
+
+tcp_vol_zeroline FF788296
+tcp_pan_zeroline 99788296
+mcp_vol_zeroline FF788296
+mcp_pan_zeroline 99788296
+trans_speed_zeroline 99788296
+gen_vol_zeroline FF788296
+gen_pan_zeroline FF788296
+
+misc_dpi_translate 50 100
+misc_dpi_translate 134 150
+misc_dpi_translate 174 200
+
+adjuster_script "Umbra Settings.lua"
+
+; ----------------- CUSTOMISABLE THEME PARAMETERS -----------------
+define_parameter umbra_folder_indent    'Folder: Indent width (px)'                 16 0 32
+define_parameter umbra_folder_mode      'Folder: Mode (0=Stepped, 1=Flat, 2=Smart)' 0  0 2
+define_parameter umbra_folder_lines     'Folder: Hierarchy guide bar'               0  0 1
+define_parameter umbra_tcp_tint         'TCP: Track color tint (%)'                 75 0 100
+define_parameter umbra_tcp_sel_boost    'TCP: Selected brightness boost (%)'        18 0 50
+define_parameter umbra_tcp_sel_bar      'TCP: Selected track accent bar'            1  0 1
+define_parameter umbra_tcp_meter_w      'TCP: Meter width (px)'                     12 4 36
+define_parameter umbra_tcp_fx_w         'TCP: Inline FX & Sends width (px)'         148 70 300
+define_parameter umbra_tcp_show_sends   'TCP: Show inline Sends block'              1  0 1
+define_parameter umbra_mcp_tint         'MCP: Strip color tint (%)'                 75 0 100
+define_parameter umbra_mcp_meter_w      'MCP: Meter width (px)'                     16 8 36
+define_parameter umbra_trans_center     'Transport: Center main controls'           1  0 1
+; Accent color (set by Umbra Settings together with the accent-colored images)
+define_parameter umbra_acc_r            'Accent: red'                               125 0 255
+define_parameter umbra_acc_g            'Accent: green'                             177 0 255
+define_parameter umbra_acc_b            'Accent: blue'                              243 0 255
+
+macro calcScale s
+    set s 1
+endmacro
+
+; ===================================================================
+; TRACK CONTROL PANEL (TCP) — Clean + Inline FX & Sends + Responsive
+; ===================================================================
+macro drawUmbraTcp Scale
+    clear tcp.*
+    set tcp.size * Scale [320 58 170]
+    set font_sm   Scale==1 [1] Scale==1.5 [6]  [11]
+    set font_reg  Scale==1 [2] Scale==1.5 [7]  [12]
+    set font_bold Scale==1 [3] Scale==1.5 [8]  [13]
+    set font_val  Scale==1 [4] Scale==1.5 [9]  [14]
+
+    ; Track color, lifted a little toward white so it reads clearly on gray
+    set soft_tr    + 58 * 0.76 trackcolor_r
+    set soft_tg    + 60 * 0.76 trackcolor_g
+    set soft_tb    + 64 * 0.76 trackcolor_b
+    ; Panel color: the track color (lifted toward white) over studio gray, brighter when selected
+    set base_r     ?track_selected 76 60
+    set base_g     ?track_selected 81 64
+    set base_b     ?track_selected 91 72
+    set t_ratio    ?trackcolor_valid / umbra_tcp_tint 100 0
+    set boost      ?track_selected * umbra_tcp_sel_boost 0.7 0
+    set bg_r       + + * base_r - 1 t_ratio * soft_tr t_ratio boost
+    set bg_g       + + * base_g - 1 t_ratio * soft_tg t_ratio boost
+    set bg_b       + + * base_b - 1 t_ratio * soft_tb t_ratio boost
+    set bg_r       bg_r{0}>255 255 bg_r
+    set bg_g       bg_g{0}>255 255 bg_g
+    set bg_b       bg_b{0}>255 255 bg_b
+    ; Name field: a rounded, lighter shade of the panel (tcp_main_namebg.png, 18% white); text dark or
+    ; white, whichever reads better on it
+    set nm_lum     + 46 * 0.82 + + * 0.299 bg_r * 0.587 bg_g * 0.114 bg_b
+    set nm_dark    nm_lum{0}>150 1 0
+
+    set th_super  * Scale 14
+    set th_slim   * Scale 46
+    set th_tall   * Scale 78
+    set is_super  h<th_super{0} 1 0
+    set is_slim   h<th_slim{0}  1 0
+    set is_tall   h>=th_tall{0} 1 0
+
+    ; --- Folder Indentation (Stepped / Flat / Smart-balanced) ---
+    set raw_depth  ?trackpinned 0 folderdepth<0 0 folderdepth
+    set eff_depth  umbra_folder_mode==1 0                    umbra_folder_mode==2 - maxfolderdepth raw_depth                    raw_depth
+    set indent_px  * Scale * eff_depth umbra_folder_indent
+
+    ; --- Index & Folder Chevron Column (generous width so "[23]" never crowds the left edge) ---
+    set idx_x      + indent_px * Scale 6
+    set idx_w      * Scale 26
+    set slim_fcy   - h * Scale 14
+    set norm_fcy   - h * Scale 20
+    set fcomp_x    + idx_x * Scale 5
+    set s14        * Scale 14
+    set s16        * Scale 16
+    set s18        * Scale 18
+    set s5         * Scale 5
+    set idx_cy     folderstate==1 * Scale 2 * 0.5 - h s18
+    set tcp.trackidx ?is_super{0} [0] ?is_slim{0} [idx_x idx_cy idx_w s18] [idx_x s5 idx_w s18]
+    set tcp.trackidx.font font_sm
+    set tcp.trackidx.margin [0 0 0 0 0.5]
+    set tcp.trackidx.color ?track_selected [255 255 255] ?nm_dark{0} [30 33 40] [232 238 248]
+
+    set tcp.foldercomp ?is_super{0} [0] folderstate!=1 [0] ?is_slim{0} [fcomp_x slim_fcy{0} s16 s14] [fcomp_x norm_fcy{0} s16 s16]
+    set tcp.folder [0]
+
+    ; --- Right Edge Stereo Meter (clean modern twin bars without cramped scale numbers unless widened >= 28px) ---
+    set m_pad      * Scale 3
+    set mw         * Scale umbra_tcp_meter_w
+    set mx         - - w mw m_pad
+    set mh_pad     - h * m_pad 2
+    set show_tscale umbra_tcp_meter_w>=28 1 0
+    set tcp.meter  ?is_super{0} [0] [mx m_pad mw mh_pad]
+    set tcp.meter.vu.div [2]
+    set tcp.meter.readout.color !show_tscale{0} [0 0 0 0 0 0 0 0] [225 232 242 230 0 0 0 0]
+    set tcp.meter.scale.color.lit.top !show_tscale{0} [0 0 0 0 0 0 0 0] [255 255 255 200 0 0 0 0]
+    set tcp.meter.scale.color.lit.bottom !show_tscale{0} [0 0 0 0 0 0 0 0] [180 190 205 160 0 0 0 0]
+    set tcp.meter.scale.color.unlit.top !show_tscale{0} [0 0 0 0 0 0 0 0] [140 150 168 140 0 0 0 0]
+    set tcp.meter.scale.color.unlit.bottom !show_tscale{0} [0 0 0 0 0 0 0 0] [120 130 148 120 0 0 0 0]
+
+    ; --- Responsive Inline FX & Sends Rack (between main controls and meter) ---
+    set main_x     + idx_x + idx_w * Scale 4
+    set avail_w    - - mx main_x * Scale 6
+    set min_rack_a * Scale 205
+    set wide_avail * Scale 360
+
+    set want_rack  ?is_super{0} 0 avail_w{0}<min_rack_a{0} 0 1
+    set slim_rw    * Scale 96
+    set norm_rw    * Scale umbra_tcp_fx_w
+    set base_rw    ?is_slim{0} slim_rw norm_rw
+    set extra_rw   avail_w{0}>wide_avail{0} * 0.40 - avail_w wide_avail 0
+    set rack_w     !want_rack{0} 0 + base_rw extra_rw
+    set max_rw     * 0.50 avail_w
+    set rack_w     rack_w{0}>max_rw{0} max_rw rack_w
+    set rack_x     - - mx rack_w * Scale 5
+    set ctrl_w     !want_rack{0} avail_w - - rack_x main_x * Scale 6
+
+    set has_fx     !tcp_fxlist_enabled 0 1
+    set has_sends  !tcp_sends_enabled 0 !umbra_tcp_show_sends 0 ?is_slim{0} 0 1
+    set split_th   * Scale 168
+    set side_split rack_w{0}>=split_th{0} 1 0
+
+    set fx_half_w  * 0.52 rack_w
+    set snd_x      + rack_x + fx_half_w * Scale 3
+    set snd_w      - - rack_w fx_half_w * Scale 3
+    set rack_y     * Scale 3
+    set rack_h     - h * Scale 6
+    set half_h     - * 0.5 rack_h * Scale 1
+    set snd_y      + rack_y + half_h * Scale 2
+    set snd_rem_h  - rack_h + half_h * Scale 2
+
+    set tcp.fxlist !want_rack{0} [0] !has_fx{0} [0]                    !has_sends{0} [rack_x rack_y rack_w rack_h]                    ?side_split{0} [rack_x rack_y fx_half_w rack_h]                    [rack_x rack_y rack_w half_h]
+    set tcp.fxlist.font   + font_sm * Scale [0 18 44 160]
+    set tcp.fxlist.margin * Scale [5 0 5 0 0 0 14 2]
+
+    set tcp.sendlist !want_rack{0} [0] !has_sends{0} [0]                      !has_fx{0} [rack_x rack_y rack_w rack_h]                      ?side_split{0} [snd_x rack_y snd_w rack_h]                      [rack_x snd_y rack_w snd_rem_h]
+    set tcp.sendlist.font   + font_sm * Scale [0 18 44 150]
+    set tcp.sendlist.margin * Scale [6 0 4 0 0 16 0 2]
+
+    ; --- Row 1: Track Name + (Slim Vol Knob) + RecArm / Mute / Solo ---
+    set btn_s      * Scale 20
+    set btn_gap    * Scale 3
+    set slim_ry    * 0.5 - h btn_s
+    set norm_ry    * Scale 6
+    set r1_y       ?is_slim{0} slim_ry norm_ry
+
+    set cw_70      * Scale 70
+    set cw_92      * Scale 92
+    set cw_125     * Scale 125
+    set cw_145     * Scale 145
+
+    set s_x        - + main_x ctrl_w btn_s
+    set m_x        - - s_x btn_s btn_gap
+    set rec_x      - - m_x btn_s btn_gap
+    set show_rec   ?is_slim{0} 0 ctrl_w{0}<cw_125{0} 0 1
+    set show_svol  !is_slim{0} 0 ctrl_w{0}<cw_145{0} 0 1
+    set svol_x     - - m_x btn_s btn_gap
+
+    set tcp.solo   ?is_super{0} [0] ctrl_w{0}<cw_70{0} [0] [s_x r1_y btn_s btn_s]
+    set tcp.mute   ?is_super{0} [0] ctrl_w{0}<cw_92{0} [0] [m_x r1_y btn_s btn_s]
+    set tcp.recarm ?is_super{0} [0] !show_rec{0} [0] [rec_x r1_y btn_s btn_s]
+
+    set right_btns ?show_svol{0} svol_x ?show_rec{0} rec_x m_x
+    set lbl_w      - - right_btns main_x * Scale 5
+    set lbl_w      ctrl_w{0}<cw_70{0} ctrl_w lbl_w
+    set tcp.label  ?is_super{0} [0] [main_x r1_y lbl_w btn_s]
+    set tcp.label.font font_bold
+    set tcp.label.margin * Scale [5 0 5 0 0]
+
+    set tcp.label.color ?nm_dark{0} [24 26 31] [255 255 255]
+
+    ; --- Row 2 (Default Height >= 46px): Volume Fader + Readout + Pan + I/O + FX pill ---
+    set r2_y       * Scale 31
+    set fx_btn_w   * Scale 26
+    set byp_w      * Scale 16
+    set io_w       * Scale 28
+    set pan_w      * Scale 20
+    set cw_185     * Scale 185
+    set cw_150     * Scale 150
+    set cw_120     * Scale 120
+    set cw_165     * Scale 165
+    set vw_min     * Scale 22
+    set vw_knob    * Scale 44
+
+    set show_r2    ?is_super{0} 0 ?is_slim{0} 0 1
+    set show_fxbtn !show_r2{0} 0 ctrl_w{0}<cw_185{0} 0 1
+    set show_iobtn !show_r2{0} 0 ctrl_w{0}<cw_150{0} 0 1
+    set show_pan   !show_r2{0} 0 ctrl_w{0}<cw_120{0} 0 1
+
+    set cur_rx     + main_x ctrl_w
+    set cur_rx     ?show_fxbtn{0} - cur_rx byp_w cur_rx
+    set tcp.fxbyp  !show_fxbtn{0} [0] [cur_rx r2_y byp_w btn_s]
+    set cur_rx     ?show_fxbtn{0} - - cur_rx fx_btn_w * Scale 1 cur_rx
+    set tcp.fx     !show_fxbtn{0} [0] [cur_rx r2_y fx_btn_w btn_s]
+
+    set cur_rx     ?show_iobtn{0} - - cur_rx io_w ?show_fxbtn{0} btn_gap 0 cur_rx
+    set tcp.io     !show_iobtn{0} [0] [cur_rx r2_y io_w btn_s]
+
+    set cur_rx     ?show_pan{0} - - cur_rx pan_w btn_gap cur_rx
+    set tcp.pan    !show_pan{0} [0] [cur_rx r2_y pan_w btn_s]
+    set tcp.pan.fadermode [1]
+
+    set vol_lbl_w  ctrl_w{0}>=cw_165{0} * Scale 54 0
+    set cur_rx     vol_lbl_w{0}>0 - - cur_rx vol_lbl_w * Scale 2 cur_rx
+    set tcp.volume.label !show_r2{0} [0] vol_lbl_w{0}<=0 [0] [cur_rx r2_y vol_lbl_w btn_s]
+    set tcp.volume.label.font font_val
+    set tcp.volume.label.color [218 225 236]
+    set tcp.volume.label.margin [0 0 0 0 0.5]
+
+    set vol_w      - - cur_rx main_x * Scale 4
+    set vol_y      + r2_y * Scale 1
+    set vol_h      * Scale 18
+    set tcp.volume ?show_svol{0} [svol_x r1_y btn_s btn_s]                    !show_r2{0} [0] vol_w{0}<vw_min{0} [0] [main_x vol_y vol_w vol_h]
+    set tcp.volume.fadermode ?show_svol{0} [1] vol_w{0}<vw_knob{0} [1] [0]
+
+    ; --- Row 3 (Expanded Height >= 78px): Input + Monitor + Automation + Phase + RecMode ---
+    set r3_y       * Scale 55
+    set show_r3    ?is_super{0} 0 !is_tall{0} 0 1
+    set ph_w       * Scale 18
+    set env_w      * Scale 28
+    set rm_w       * Scale 24
+    set mon_w      * Scale 18
+    set cw_190     * Scale 190
+    set cw_160     * Scale 160
+    set cw_220     * Scale 220
+    set inp_min    * Scale 40
+
+    set r3_rx      + main_x ctrl_w
+    set show_ph    !show_r3{0} 0 ctrl_w{0}<cw_190{0} 0 1
+    set r3_rx      ?show_ph{0} - r3_rx ph_w r3_rx
+    set tcp.phase  !show_ph{0} [0] [r3_rx r3_y ph_w btn_s]
+
+    set show_env   !show_r3{0} 0 ctrl_w{0}<cw_160{0} 0 1
+    set r3_rx      ?show_env{0} - - r3_rx env_w btn_gap r3_rx
+    set tcp.env    !show_env{0} [0] [r3_rx r3_y env_w btn_s]
+
+    set show_rm    !show_r3{0} 0 ctrl_w{0}<cw_220{0} 0 1
+    set r3_rx      ?show_rm{0} - - r3_rx rm_w btn_gap r3_rx
+    set tcp.recmode !show_rm{0} [0] [r3_rx r3_y rm_w btn_s]
+
+    set r3_rx      ?show_r3{0} - - r3_rx mon_w btn_gap r3_rx
+    set tcp.recmon !show_r3{0} [0] [r3_rx r3_y mon_w btn_s]
+
+    set inp_w      - - r3_rx main_x btn_gap
+    set tcp.recinput !show_r3{0} [0] inp_w{0}<inp_min{0} [0] [main_x r3_y inp_w btn_s]
+    set tcp.recinput.font font_sm
+    set tcp.recinput.color [185 194 210]
+    set tcp.recinput.margin * Scale [6 0 6 0 0]
+
+    ; Optional embedded FX UI when track height is dragged extra tall
+    set emb_y      ?show_r3{0} * Scale 80 * Scale 56
+    set emb_h      - - h emb_y * Scale 6
+    set emb_w      - - mx main_x * Scale 6
+    set emb_min    * Scale 36
+    set show_emb   !tcp_fxembed 0 emb_h{0}<emb_min{0} 0 1
+    set tcp.fxembed !show_emb{0} [0] [main_x emb_y emb_w emb_h]
+    set tcp.fxembedheader.color [190 198 214]
+
+    ; --- Background Custom Surfaces (declared at bottom so they sit BEHIND all controls!) ---
+    ; Clean left hierarchy: NO redundant stacked bars — just a clean indent gutter with one subtle centered
+    ; guide line, plus a crisp 3px left selection edge on the active track.
+    set div_y      - h 1
+    set pnl_w      - w indent_px
+    set s2         * Scale 2
+    set s3         * Scale 3
+
+    custom tcp.custom.cardFrame '' 0 '' 'custom_tcp_card_frame'
+    set tcp.custom.cardFrame ?is_super{0} [0] [indent_px 0 pnl_w h]
+
+    custom tcp.custom.bottomDiv
+    set tcp.custom.bottomDiv [indent_px div_y pnl_w 1]
+    set tcp.custom.bottomDiv.color [0 0 0 0 43 46 52 255]
+
+    custom tcp.custom.selStrip
+    set show_sel   !umbra_tcp_sel_bar 0 !track_selected 0 1
+    set tcp.custom.selStrip !show_sel{0} [0] [indent_px 0 s3 h]
+    set tcp.custom.selStrip.color [0 0 0 0 255 255 255 240]
+
+    custom tcp.custom.folderGuide
+    set min_ind    * Scale 8
+    set show_guide !umbra_folder_lines 0 raw_depth{0}<=0 0 indent_px{0}<min_ind{0} 0 1
+    set half_step  * 0.5 * Scale umbra_folder_indent
+    set guide_x    - indent_px half_step
+    set tcp.custom.folderGuide !show_guide{0} [0] [guide_x 0 1 h]
+    set tcp.custom.folderGuide.color [0 0 0 0 255 255 255 48]
+
+    custom tcp.custom.indentWell
+    set tcp.custom.indentWell [0 0 indent_px h]
+    set tcp.custom.indentWell.color [0 0 0 0 43 46 52 255]
+
+    custom tcp.custom.panelBg
+    set tcp.custom.panelBg [indent_px 0 pnl_w h]
+    set tcp.custom.panelBg.color [0 0 0 0 bg_r bg_g bg_b 255]
+endmacro
+
+drawUmbraTcp 1.0
+
+Layout "A - Standard"
+    drawUmbraTcp 1.0
+    Layout "150%_A - Standard" "150"
+        drawUmbraTcp 1.5
+    EndLayout
+    Layout "200%_A - Standard" "200"
+        drawUmbraTcp 2.0
+    EndLayout
+EndLayout
+
+; ===================================================================
+; MASTER TRACK CONTROL PANEL (Master TCP)
+; ===================================================================
+macro drawUmbraMasterTcp Scale
+    clear master.tcp.*
+    set master.tcp.size * Scale [320 56 180]
+    set font_bold Scale==1 [3] Scale==1.5 [8]  [13]
+    set font_val  Scale==1 [4] Scale==1.5 [9]  [14]
+
+    set s4  * Scale 4
+    set s6  * Scale 6
+    set s16 * Scale 16
+    set s18 * Scale 18
+    set s22 * Scale 22
+    set s26 * Scale 26
+    set s28 * Scale 28
+    set s48 * Scale 48
+    set s110 * Scale 110
+    set mw  * Scale 18
+    set mx  - - w mw s4
+    set mh  - h * Scale 8
+    set master.tcp.meter [mx s4 mw mh]
+    set master.tcp.meter.vu.div [1]
+    set master.tcp.meter.readout.color [235 240 248 240 0 0 0 0]
+
+    set lx * Scale 12
+    set btn_s * Scale 20
+    set master.tcp.label [lx s6 s110 btn_s]
+    set master.tcp.label.font font_bold
+    set master.tcp.label.color [248 250 252]
+    set master.tcp.label.margin * Scale [4 0 4 0 0]
+
+    set r_edge - mx * Scale 8
+    set xbyp - r_edge s16
+    set xfx  - r_edge * Scale 43
+    set xio  - r_edge * Scale 74
+    set xenv - r_edge * Scale 105
+    set xmon - r_edge * Scale 130
+    set master.tcp.fxbyp [xbyp s6 s16 btn_s]
+    set master.tcp.fx    [xfx  s6 s26 btn_s]
+    set master.tcp.io    [xio  s6 s28 btn_s]
+    set master.tcp.env   [xenv s6 s28 btn_s]
+    set master.tcp.mono  [xmon s6 s22 btn_s]
+
+    set r2_y * Scale 30
+    set xvl  - r_edge s48
+    set master.tcp.volume.label [xvl r2_y s48 btn_s]
+    set master.tcp.volume.label.font font_val
+    set master.tcp.volume.label.color [180 190 206]
+    set master.tcp.volume.label.margin [0 0 0 0 0.5]
+
+    set mvol_w - - r_edge * Scale 54 lx
+    set mvol_y + r2_y * Scale 1
+    set mh_min * Scale 44
+    set master.tcp.volume h<mh_min{0} [0] [lx mvol_y mvol_w s18]
+    set master.tcp.volume.fadermode [0]
+
+    custom master.tcp.custom.accent
+    set master.tcp.custom.accent [0 0 s4 h]
+    set master.tcp.custom.accent.color [0 0 0 0 umbra_acc_r umbra_acc_g umbra_acc_b 255]
+
+    custom master.tcp.custom.bg
+    set master.tcp.custom.bg [0 0 w h]
+    set master.tcp.custom.bg.color [0 0 0 0 64 68 77 255]
+endmacro
+
+drawUmbraMasterTcp 1.0
+
+; ===================================================================
+; ENVELOPE CONTROL PANEL (Automation Lanes)
+; ===================================================================
+macro drawUmbraEnvcp Scale
+    clear envcp.*
+    set envcp.size * Scale [320 32 160]
+    set font_reg Scale==1 [2] Scale==1.5 [7] [12]
+    set font_val Scale==1 [4] Scale==1.5 [9] [14]
+
+    set raw_depth ?trackpinned 0 folderdepth<0 0 folderdepth
+    set indent_px + * Scale * raw_depth umbra_folder_indent * Scale 8
+
+    set btn_s * Scale 20
+    set s16   * Scale 16
+    set s18   * Scale 18
+    set s20   * Scale 20
+    set cy    * 0.5 - h btn_s
+    set lx    + indent_px * Scale 6
+
+    set x_hide - w * Scale 26
+    set x_byp  - w * Scale 45
+    set x_arm  - w * Scale 68
+    set envcp.hide   [x_hide cy s20 btn_s]
+    set envcp.bypass [x_byp  cy s16 btn_s]
+    set envcp.arm    [x_arm  cy s20 btn_s]
+
+    set val_w * Scale 48
+    set x_val - w * Scale 120
+    set envcp.value [x_val cy val_w btn_s]
+    set envcp.value.font font_val
+    set envcp.value.color [214 222 236]
+    set envcp.value.margin [0 0 0 0 0.5]
+
+    set fad_w * Scale 56
+    set ew_th * Scale 260
+    set show_fad w>=ew_th{0} 1 0
+    set x_fad - w * Scale 180
+    set y_fad + cy * Scale 1
+    set envcp.fader !show_fad{0} [0] [x_fad y_fad fad_w s18]
+    set envcp.fader.fadermode [0]
+
+    set lbl_r ?show_fad{0} - w * Scale 186 - w * Scale 124
+    set lbl_w - lbl_r lx
+    set envcp.label [lx cy lbl_w btn_s]
+    set envcp.label.font font_reg
+    set envcp.label.color [236 240 247]
+    set envcp.label.margin * Scale [4 0 4 0 0]
+
+    set div_y - h 1
+    set pnl_w - w indent_px
+    custom envcp.custom.div
+    set envcp.custom.div [indent_px div_y pnl_w 1]
+    set envcp.custom.div.color [0 0 0 0 34 37 43 230]
+
+    custom envcp.custom.indentBg
+    set envcp.custom.indentBg [0 0 indent_px h]
+    set envcp.custom.indentBg.color [0 0 0 0 43 46 52 255]
+
+    custom envcp.custom.bg
+    set envcp.custom.bg [indent_px 0 pnl_w h]
+    set envcp.custom.bg.color [0 0 0 0 56 60 67 255]
+endmacro
+
+drawUmbraEnvcp 1.0
+
+; ===================================================================
+; MIXER CONTROL PANEL (MCP) — Extended FX/Sends + Clean Dark Strip
+; ===================================================================
+macro drawUmbraMcp Scale
+    clear mcp.*
+    set strip_w * Scale 86
+    set mcp_h0  * Scale 360
+    set mcp_hm  * Scale 220
+    set mcp.size [strip_w mcp_h0 0 mcp_hm]
+    set font_sm   Scale==1 [1] Scale==1.5 [6]  [11]
+    set font_bold Scale==1 [3] Scale==1.5 [8]  [13]
+    set font_val  Scale==1 [4] Scale==1.5 [9]  [14]
+
+    set s4  * Scale 4
+    set s5  * Scale 5
+    set s6  * Scale 6
+    set s10 * Scale 10
+    set s16 * Scale 16
+    set s18 * Scale 18
+    set s20 * Scale 20
+    set s22 * Scale 22
+    set s24 * Scale 24
+    set s28 * Scale 28
+    set s30 * Scale 30
+    set s32 * Scale 32
+    set s34 * Scale 34
+    set s38 * Scale 38
+    set s53 * Scale 53
+    set s58 * Scale 58
+    set s59 * Scale 59
+
+    ; Track color, lifted a little toward white so it reads clearly on gray
+    set soft_tr    + 58 * 0.76 trackcolor_r
+    set soft_tg    + 60 * 0.76 trackcolor_g
+    set soft_tb    + 64 * 0.76 trackcolor_b
+    ; Strip color: the track color (lifted toward white) over studio gray, brighter when selected
+    set base_r     ?track_selected 70 52
+    set base_g     ?track_selected 75 56
+    set base_b     ?track_selected 85 63
+    set t_ratio    ?trackcolor_valid / umbra_mcp_tint 100 0
+    set bg_r       + * base_r - 1 t_ratio * soft_tr t_ratio
+    set bg_g       + * base_g - 1 t_ratio * soft_tg t_ratio
+    set bg_b       + * base_b - 1 t_ratio * soft_tb t_ratio
+    ; Name field: a rounded, lighter shade of the strip (mcp_main_namebg.png); text dark or white
+    set nm_lum     + 46 * 0.82 + + * 0.299 bg_r * 0.587 bg_g * 0.114 bg_b
+    set nm_dark    nm_lum{0}>150 1 0
+
+    ; Extended Mixer (FX + Sends rack in upper half)
+    set mcp.extmixer.mode [1]
+    set ext_min * Scale 90
+    set ext_max * Scale 220
+    set ext_h * 0.36 h
+    set ext_h ext_h{0}<ext_min{0} ext_min ext_h{0}>ext_max{0} ext_max ext_h
+    set ext_w - strip_w * Scale 8
+    set mcp.extmixer.position [s4 s4 ext_w ext_h]
+    set mcp.fxlist.font + font_sm * Scale [0 18 60 120]
+    set mcp.fxlist.margin * Scale [4 0 4 0 0 0 14 2]
+    set mcp.sendlist.font + font_sm * Scale [0 18 60 120]
+    set mcp.sendlist.margin * Scale [5 0 4 0 0 15 0 2]
+    set mcp.fxparm.font + font_sm * Scale [0 18 60 120]
+    set mcp.fxparm.margin * Scale [4 0 4 0 0 0 0 2]
+
+    set y1 + ext_h * Scale 8
+    set btn_h * Scale 20
+    set mcp.fx    [s5  y1 s28 btn_h]
+    set mcp.fxbyp [s34 y1 s16 btn_h]
+    set mcp.io    [s53 y1 s28 btn_h]
+
+    set y2 + y1 * Scale 23
+    set mcp.env   [s5  y2 s30 btn_h]
+    set mcp.phase [s38 y2 s18 btn_h]
+    set mcp.mono  [s59 y2 s22 btn_h]
+
+    set y3 + y2 * Scale 24
+    set pan_w - strip_w * Scale 12
+    set mcp.pan [s6 y3 pan_w s16]
+    set mcp.pan.fadermode [0]
+
+    set foot_h * Scale 42
+    set foot_y - h foot_h
+    set lbl_w  - strip_w * Scale 8
+    set mcp.label [s4 foot_y lbl_w s20]
+    set mcp.label.font font_bold
+    set mcp.label.color ?nm_dark{0} [24 26 31] [255 255 255]
+    set mcp.label.margin [2 0 2 0 0.5]
+
+    set idx_y + foot_y s20
+    set idx_w - strip_w * Scale 44
+    set mcp.trackidx [s22 idx_y idx_w s16]
+    set mcp.trackidx.font font_sm
+    set mcp.trackidx.color [200 208 222]
+    set mcp.trackidx.margin [0 0 0 0 0.5]
+    set mcp.foldercomp folderstate!=1 [0] [s4 idx_y s16 s16]
+
+    set ms_y - foot_y * Scale 24
+    set mcp.recarm [s6  ms_y s22 btn_h]
+    set mcp.mute   [s32 ms_y s22 btn_h]
+    set mcp.solo   [s58 ms_y s22 btn_h]
+
+    set db_y - ms_y * Scale 20
+    set db_w - strip_w * Scale 12
+    set mcp.volume.label [s6 db_y db_w s18]
+    set mcp.volume.label.font font_val
+    set mcp.volume.label.color [222 228 238]
+    set mcp.volume.label.margin [0 0 0 0 0.5]
+
+    set body_y + y3 * Scale 20
+    set body_h - - db_y body_y * Scale 4
+    set mw * Scale umbra_mcp_meter_w
+    set mx - - strip_w mw * Scale 8
+    set show_mscale umbra_mcp_meter_w>=28 1 0
+    set mcp.meter [mx body_y mw body_h]
+    set mcp.meter.vu.div [2]
+    set mcp.meter.readout.color [235 240 248 230 0 0 0 0]
+    set mcp.meter.scale.color.lit.top !show_mscale{0} [0 0 0 0 0 0 0 0] [255 255 255 200 0 0 0 0]
+    set mcp.meter.scale.color.lit.bottom !show_mscale{0} [0 0 0 0 0 0 0 0] [180 190 205 160 0 0 0 0]
+    set mcp.meter.scale.color.unlit.top !show_mscale{0} [0 0 0 0 0 0 0 0] [150 160 178 150 0 0 0 0]
+    set mcp.meter.scale.color.unlit.bottom !show_mscale{0} [0 0 0 0 0 0 0 0] [125 135 152 130 0 0 0 0]
+
+    set mcp.volume [s10 body_y s24 body_h]
+
+    ; Background & dividers (at bottom so they sit behind all MCP widgets)
+
+    set cb_y - h s5
+    set div_x - strip_w 1
+    custom mcp.custom.colorBar
+    set mcp.custom.colorBar [0 cb_y strip_w s5]
+    set mcp.custom.colorBar.color ?trackcolor_valid [0 0 0 0 soft_tr soft_tg soft_tb 255] [0 0 0 0 118 128 146 255]
+
+    custom mcp.custom.rightDiv
+    set mcp.custom.rightDiv [div_x 0 1 h]
+    set mcp.custom.rightDiv.color [0 0 0 0 34 37 43 255]
+
+    custom mcp.custom.bg
+    set mcp.custom.bg [0 0 strip_w h]
+    set mcp.custom.bg.color [0 0 0 0 bg_r bg_g bg_b 255]
+endmacro
+
+drawUmbraMcp 1.0
+
+Layout "A - Standard"
+    drawUmbraMcp 1.0
+    Layout "150%_A - Standard" "150"
+        drawUmbraMcp 1.5
+    EndLayout
+    Layout "200%_A - Standard" "200"
+        drawUmbraMcp 2.0
+    EndLayout
+EndLayout
+
+; ===================================================================
+; MASTER MIXER STRIP (Master MCP)
+; ===================================================================
+macro drawUmbraMasterMcp Scale
+    clear master.mcp.*
+    set strip_w * Scale 106
+    set mh0     * Scale 360
+    set mhm     * Scale 220
+    set master.mcp.size [strip_w mh0 0 mhm]
+    set font_sm   Scale==1 [1] Scale==1.5 [6]  [11]
+    set font_bold Scale==1 [3] Scale==1.5 [8]  [13]
+    set font_val  Scale==1 [4] Scale==1.5 [9]  [14]
+
+    set s4  * Scale 4
+    set s5  * Scale 5
+    set s6  * Scale 6
+    set s10 * Scale 10
+    set s16 * Scale 16
+    set s18 * Scale 18
+    set s20 * Scale 20
+    set s22 * Scale 22
+    set s24 * Scale 24
+    set s26 * Scale 26
+    set s28 * Scale 28
+    set s35 * Scale 35
+    set s44 * Scale 44
+    set s54 * Scale 54
+    set s80 * Scale 80
+
+    set master.mcp.extmixer.mode [1]
+    set ext_min * Scale 84
+    set ext_max * Scale 200
+    set ext_h * 0.34 h
+    set ext_h ext_h{0}<ext_min{0} ext_min ext_h{0}>ext_max{0} ext_max ext_h
+    set ext_w - strip_w * Scale 10
+    set master.mcp.extmixer.position [s5 s4 ext_w ext_h]
+    set master.mcp.fxlist.font + font_sm * Scale [0 18 68 130]
+    set master.mcp.fxlist.margin * Scale [4 0 4 0 0 0 14 2]
+    set master.mcp.sendlist.font + font_sm * Scale [0 18 68 130]
+
+    set y1 + ext_h * Scale 8
+    set btn_h * Scale 20
+    set master.mcp.fx    [s6  y1 s28 btn_h]
+    set master.mcp.fxbyp [s35 y1 s16 btn_h]
+    set master.mcp.io    [s54 y1 s24 btn_h]
+    set master.mcp.mono  [s80 y1 s20 btn_h]
+
+    set foot_h * Scale 36
+    set foot_y - h foot_h
+    set lbl_w  - strip_w * Scale 12
+    set master.mcp.label [s6 foot_y lbl_w s22]
+    set master.mcp.label.font font_bold
+    set master.mcp.label.color [248 250 252]
+    set master.mcp.label.margin [0 0 0 0 0.5]
+
+    set db_y - foot_y * Scale 22
+    set master.mcp.volume.label [s6 db_y lbl_w s18]
+    set master.mcp.volume.label.font font_val
+    set master.mcp.volume.label.color [196 206 222]
+    set master.mcp.volume.label.margin [0 0 0 0 0.5]
+
+    set body_y + y1 * Scale 26
+    set body_h - - db_y body_y * Scale 4
+    set mtr_w  - strip_w * Scale 52
+    set master.mcp.volume [s10 body_y s26 body_h]
+    set master.mcp.meter  [s44 body_y mtr_w body_h]
+    set master.mcp.meter.vu.div [1]
+    set master.mcp.meter.readout.color [235 240 248 240 0 0 0 0]
+
+    set cb_y - h s5
+    set div_x - strip_w 1
+    custom master.mcp.custom.bar
+    set master.mcp.custom.bar [0 cb_y strip_w s5]
+    set master.mcp.custom.bar.color [0 0 0 0 umbra_acc_r umbra_acc_g umbra_acc_b 255]
+
+    custom master.mcp.custom.div
+    set master.mcp.custom.div [div_x 0 1 h]
+    set master.mcp.custom.div.color [0 0 0 0 34 37 43 255]
+
+    custom master.mcp.custom.bg
+    set master.mcp.custom.bg [0 0 strip_w h]
+    set master.mcp.custom.bg.color [0 0 0 0 62 66 75 255]
+endmacro
+
+drawUmbraMasterMcp 1.0
+
+; ===================================================================
+; TRANSPORT BAR — Centered Responsive Controls + Umbra Settings Cog
+; ===================================================================
+macro drawUmbraTransport Scale
+    clear trans.*
+    set th * Scale 38
+    set trans.size [1200 th]
+    set trans.size.minmax [360 th 10000 th]
+    set trans.size.dockedheight th
+
+    set font_reg   Scale==1 [2] Scale==1.5 [7]  [12]
+    set font_bold  Scale==1 [3] Scale==1.5 [8]  [13]
+    set font_clock Scale==1 [5] Scale==1.5 [10] [15]
+
+    set bh * Scale 26
+    set by * 0.5 - h bh
+    set bw * Scale 28
+    set pw * Scale 32
+    set gap * Scale 4
+    set min_bx * Scale 10
+    set s32 * Scale 32
+    set s48 * Scale 48
+    set s56 * Scale 56
+
+    set grp_w * Scale 212
+    set center_x - * 0.5 w * 0.5 grp_w
+    set bx !umbra_trans_center min_bx center_x{0}<min_bx{0} min_bx center_x
+
+    set trans.rew    [bx by bw bh]
+    set bx           + + bx bw gap
+    set trans.fwd    [bx by bw bh]
+    set bx           + + bx bw gap
+    set trans.stop   [bx by bw bh]
+    set bx           + + bx bw gap
+    set trans.play   [bx by pw bh]
+    set bx           + + bx pw gap
+    set trans.pause  [bx by bw bh]
+    set bx           + + bx bw gap
+    set trans.rec    [bx by bw bh]
+    set bx           + + bx bw gap
+    set trans.repeat [bx by bw bh]
+    set btns_end     + + bx bw * Scale 10
+
+    ; Position / Clock readout
+    set st_w * Scale 200
+    set st_x btns_end
+    set rem_after_btns - w st_x
+    set st_need * Scale 215
+    set show_st rem_after_btns{0}>st_need{0} 1 0
+    set trans.status !show_st{0} [0] [st_x by st_w bh]
+    set trans.status.font font_clock
+    set trans.status.color [236 240 248]
+    set trans.status.margin * Scale [8 0 8 0 0.5]
+
+    ; Right-side cluster: BPM + Tap + Time Signature + Umbra Settings Gear (Action 42234)
+    custom trans.custom.settings '' 42234 'Umbra Theme Settings' 'transport_settings'
+    set gear_x - - w bw * Scale 8
+    set trans.custom.settings [gear_x by bw bh]
+    front trans.custom.settings
+
+    set sig_x - - gear_x s48 * Scale 6
+    set st_end + st_x st_w
+    set bpm_gap - sig_x st_end
+    set bpm_need * Scale 130
+    set show_bpm bpm_gap{0}>bpm_need{0} 1 0
+    set trans.curtimesig !show_bpm{0} [0] [sig_x by s48 bh]
+    set trans.curtimesig.font font_bold
+    set trans.curtimesig.color [226 232 242]
+
+    set tap_x - - sig_x s32 * Scale 4
+    set trans.bpm.tap !show_bpm{0} [0] [tap_x by s32 bh]
+    set trans.bpm.tap.font font_reg
+    set trans.bpm.tap.color [210 218 230]
+    set trans.bpm.tap.margin [0 0 0 0 0.5]
+
+    set bpm_x - - tap_x s56 * Scale 3
+    set trans.bpm.edit !show_bpm{0} [0] [bpm_x by s56 bh]
+    set trans.bpm.edit.font font_bold
+    set trans.bpm.edit.color [236 240 248]
+    set trans.bpm.edit.margin [0 0 0 0 0.5]
+
+    ; Left selection info when centered and wide
+    set sel_avail - - !umbra_trans_center 0 center_x * Scale 20
+    set sel_min * Scale 140
+    set sel_max * Scale 260
+    set sel_w sel_avail{0}>sel_max{0} sel_max sel_avail
+    set trans.sel sel_avail{0}<sel_min{0} [0] [min_bx by sel_w bh]
+    set trans.sel.font font_reg
+    set trans.sel.color [196 204 218]
+
+    custom trans.custom.topBorder
+    set trans.custom.topBorder [0 0 w 1]
+    set trans.custom.topBorder.color [0 0 0 0 76 82 94 255]
+
+    custom trans.custom.bg
+    set trans.custom.bg [0 0 w h]
+    set trans.custom.bg.color [0 0 0 0 46 49 56 255]
+endmacro
+
+drawUmbraTransport 1.0
+
+Layout "A - Standard"
+    drawUmbraTransport 1.0
+    Layout "150%_A - Standard" "150"
+        drawUmbraTransport 1.5
+    EndLayout
+    Layout "200%_A - Standard" "200"
+        drawUmbraTransport 2.0
+    EndLayout
+EndLayout
