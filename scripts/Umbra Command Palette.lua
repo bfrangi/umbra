@@ -122,7 +122,7 @@ local function build_umbra_commands()
       end,
     },
     {
-      title = "MIDI: Make Selected Clip Unique (Unlink from FL Pattern Pool)",
+      title = "MIDI: Make Selected Clip Unique (Unlink from Shared Pattern Pool)",
       badge = "MIDI",
       key   = "",
       run   = function()
@@ -247,21 +247,22 @@ local function filtered_commands(words)
   return out
 end
 
+local MOD = UI.MOD_PRIMARY or "Ctrl"
 local CORE_WORKFLOW = {
-  { key = "Ctrl+K",             scope = "Anywhere",   desc = "Open / close Command Palette & Shortcut Cheat-Sheet" },
-  { key = "F1",                 scope = "Windows",    desc = "Focus Playlist (Arrange timeline) — also closes Piano Roll" },
-  { key = "F2",                 scope = "Windows",    desc = "Open / close Piano Roll on selected MIDI clip" },
-  { key = "F3",                 scope = "Windows",    desc = "Show / hide Mixer" },
-  { key = "Shift+F3",           scope = "Windows",    desc = "Dock / float Mixer rack (toggle docked vs separate window)" },
-  { key = "Ctrl+H",             scope = "Anywhere",   desc = "MIDI Panic — immediately stop all stuck synth notes (like FL Studio)" },
-  { key = "Scroll",             scope = "Anywhere",   desc = "Scroll vertically (tracks up/down, or Piano Roll pitch rows)" },
-  { key = "Ctrl+Scroll",        scope = "Anywhere",   desc = "Zoom horizontally (time scale)" },
-  { key = "Shift+Scroll",       scope = "Anywhere",   desc = "Scroll horizontally in time (wheel down = forward in time)" },
-  { key = "Ctrl+Shift+Scroll",  scope = "Anywhere",   desc = "Zoom vertically (track heights / Piano Roll note rows)" },
-  { key = "Alt+Scroll",         scope = "Piano Roll", desc = "Adjust velocity / CC value for events" },
-  { key = "Left-click",         scope = "Piano Roll", desc = "Insert note immediately (remembers last clicked/drawn note length)" },
-  { key = "Right-drag",         scope = "Piano Roll", desc = "Sweep across notes to delete immediately (like FL Studio)" },
-  { key = "Ctrl+Drag / Ctrl+D", scope = "Playlist",   desc = "Duplicate MIDI clip as linked FL Pattern copy (edit one -> all update)" },
+  { key = MOD .. "+K",                 scope = "Anywhere",   desc = "Open / close Command Palette & Shortcut Cheat-Sheet" },
+  { key = "F1",                        scope = "Windows",    desc = "Focus Playlist (Arrange timeline) — also closes Piano Roll" },
+  { key = "F2",                        scope = "Windows",    desc = "Open / close Piano Roll on selected MIDI clip" },
+  { key = "F3",                        scope = "Windows",    desc = "Show / hide Mixer" },
+  { key = "Shift+F3",                  scope = "Windows",    desc = "Dock / float Mixer rack (toggle docked vs separate window)" },
+  { key = "Ctrl+H",                    scope = "Anywhere",   desc = "MIDI Panic — immediately stop all stuck synth notes" },
+  { key = "Scroll",                    scope = "Anywhere",   desc = "Scroll vertically (tracks up/down, or Piano Roll pitch rows)" },
+  { key = MOD .. "+Scroll",            scope = "Anywhere",   desc = "Zoom horizontally (time scale)" },
+  { key = "Shift+Scroll",              scope = "Anywhere",   desc = "Scroll horizontally in time (wheel down = forward in time)" },
+  { key = MOD .. "+Shift+Scroll",      scope = "Anywhere",   desc = "Zoom vertically (track heights / Piano Roll note rows)" },
+  { key = "Alt+Scroll",                scope = "Piano Roll", desc = "Adjust velocity / CC value for events" },
+  { key = "Left-click",                scope = "Piano Roll", desc = "Insert note immediately (remembers last clicked/drawn note length)" },
+  { key = "Right-drag",                scope = "Piano Roll", desc = "Sweep across notes to delete immediately" },
+  { key = MOD .. "+Drag / " .. MOD .. "+D", scope = "Playlist", desc = "Duplicate MIDI clip as linked pattern copy (edit one -> all update)" },
 }
 
 local pending_exec = nil
@@ -404,7 +405,7 @@ local function loop()
 
         ImGui.PushFont(ctx, font_bold)
         ImGui.PushStyleColor(ctx, ImGui.Col_Text, UI.accent_u32(255, 0.75))
-        ImGui.Text(ctx, "YOUR CUSTOM WORKFLOW & FL HABITS")
+        ImGui.Text(ctx, "UMBRA WORKFLOW & MOUSE SHORTCUTS")
         ImGui.PopStyleColor(ctx)
         ImGui.PopFont(ctx)
         ImGui.Separator(ctx)

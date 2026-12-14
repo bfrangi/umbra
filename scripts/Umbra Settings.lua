@@ -141,6 +141,16 @@ refresh_theme_params()
 -- Keeps the window with REAPER when REAPER moves to another workspace (Linux)
 local owner = UI.window_owner(ImGui, ctx)
 
+local function ensure_overlay_running()
+  local ov_path = script_dir .. "/Umbra Track Overlay.lua"
+  if reaper.file_exists(ov_path) then
+    local id = reaper.AddRemoveReaScript(true, 0, ov_path, false)
+    if id and id > 0 and reaper.GetToggleCommandStateEx(0, id) ~= 1 then
+      reaper.Main_OnCommand(id, 0)
+    end
+  end
+end
+
 -- An accent click is applied after the frame (it reloads the theme)
 local pending_accent = nil
 local accent_msg = ""
@@ -209,7 +219,10 @@ local function loop()
 
     local ov_on = UI.get_bool("overlay_enabled")
     local ch_ov, nv_ov = ImGui.Checkbox(ctx, "Show Loudness Overlay", ov_on)
-    if ch_ov then UI.set_bool("overlay_enabled", nv_ov) end
+    if ch_ov then
+      UI.set_bool("overlay_enabled", nv_ov)
+      if nv_ov then ensure_overlay_running() end
+    end
     ImGui.SameLine(ctx, 270)
     local lmode = UI.get("lufs_mode")
     if ImGui.Button(ctx, "LUFS Window: " .. (lmode == "S" and "Short-Term (3s)" or "Momentary (400ms)")) then
@@ -218,15 +231,24 @@ local function loop()
 
     local s_lufs = UI.get_bool("show_lufs")
     local ch_l, nv_l = ImGui.Checkbox(ctx, "LUFS Badge on Tracks", s_lufs)
-    if ch_l then UI.set_bool("show_lufs", nv_l) end
+    if ch_l then
+      UI.set_bool("show_lufs", nv_l)
+      if nv_l and UI.get_bool("overlay_enabled") then ensure_overlay_running() end
+    end
     ImGui.SameLine(ctx, 270)
     local c_l = UI.get_bool("clip_lufs")
     local ch_cl, nv_cl = ImGui.Checkbox(ctx, "Loudness Line on Clips", c_l)
-    if ch_cl then UI.set_bool("clip_lufs", nv_cl) end
+    if ch_cl then
+      UI.set_bool("clip_lufs", nv_cl)
+      if nv_cl and UI.get_bool("overlay_enabled") then ensure_overlay_running() end
+    end
 
     local c_w = UI.get_bool("clip_wave")
     local ch_cw, nv_cw = ImGui.Checkbox(ctx, "Waveform on Instrument Clips", c_w)
-    if ch_cw then UI.set_bool("clip_wave", nv_cw) end
+    if ch_cw then
+      UI.set_bool("clip_wave", nv_cw)
+      if nv_cw and UI.get_bool("overlay_enabled") then ensure_overlay_running() end
+    end
     ImGui.SameLine(ctx, 270)
     if ImGui.Button(ctx, "Clear Recorded Instrument Clips") then
       reaper.SetExtState(UI.EXT_SECTION, "clip_clear", "1", false)
@@ -300,7 +322,10 @@ local function loop()
     action_toggle(40147, "Show Empty '+' FX Add Slots")
     local ehp = UI.get_bool("env_hover_points")
     local ch_ehp, nv_ehp = ImGui.Checkbox(ctx, "Hide Automation Handle Circles Until Hovered", ehp)
-    if ch_ehp then UI.set_bool("env_hover_points", nv_ehp) end
+    if ch_ehp then
+      UI.set_bool("env_hover_points", nv_ehp)
+      if nv_ehp then ensure_overlay_running() end
+    end
 
     if next(param_map) ~= nil then
       param_slider("umbra_tcp_fx_w",       "Inline FX & Sends Width", "px")

@@ -1,11 +1,9 @@
 -- umbra_ui.lua
--- Shared design tokens, settings persistence, audio-tap management, and hierarchy track coloring for Umbra.
+-- Shared design tokens, settings persistence, accent switching, and hierarchy track coloring for Umbra.
 
 local M = {}
 
 M.EXT_SECTION = "Umbra_Theme"
-M.TAP_FX_NAME = "Umbra Track Tap"
-M.TAP_SLOT_STRIDE = 1024
 
 M.DEFAULTS = {
   overlay_enabled  = "1",
@@ -57,6 +55,12 @@ function M.load_imgui()
   return fn("0.9.3"), nil
 end
 
+local os_name = reaper.GetOS()
+M.IS_WIN   = os_name:find("^Win") ~= nil
+M.IS_MAC   = (os_name:find("^OSX") or os_name:find("^macOS")) ~= nil
+M.IS_LINUX = not (M.IS_WIN or M.IS_MAC)
+M.MOD_PRIMARY = M.IS_MAC and "Cmd" or "Ctrl"
+
 -- Create an Umbra UI font: IBM Plex Sans for UI text, Fira Mono for keycaps / LUFS / numerical badges
 function M.create_font(ImGui, mono, size, bold)
   local flags = bold and ImGui.FontFlags_Bold or 0
@@ -69,11 +73,23 @@ function M.create_font(ImGui, mono, size, bold)
     end
     return ImGui.CreateFont("Fira Mono", size, flags)
   end
-  return ImGui.CreateFont("IBM Plex Sans", size, flags)
+  -- On Windows (before OS font install), load directly from REAPER/Fonts/IBMPlexSans.ttf;
+  -- on macOS/Linux (installed to ~/Library/Fonts or ~/.local/share/fonts), family lookup also gives bold synthesis
+  local plex = fdir .. "IBMPlexSans.ttf"
+  if M.IS_WIN and reaper.file_exists(plex) then
+    local ok, f = pcall(ImGui.CreateFont, plex, size, flags)
+    if ok and f then return f end
+    ok, f = pcall(ImGui.CreateFont, plex, size)
+    if ok and f then return f end
+  end
+  local ok_fam, fam = pcall(ImGui.CreateFont, "IBM Plex Sans", size, flags)
+  if ok_fam and fam then return fam end
+  if reaper.file_exists(plex) then
+    local ok, f = pcall(ImGui.CreateFont, plex, size)
+    if ok and f then return f end
+  end
+  return ImGui.CreateFont("sans-serif", size, flags)
 end
-
-local os_name = reaper.GetOS()
-M.IS_LINUX = not (os_name:find("^Win") or os_name:find("^OSX") or os_name:find("^macOS"))
 
 -- ---------------------------------------------------------------------------------------------
 -- Accent color
@@ -241,8 +257,11 @@ function M.apply_accent(name)
 
   reaper.SetExtState(M.EXT_SECTION, "accent", name, true)
   reaper.PreventUIRefresh(1)
-  local def7 = reaper.GetResourcePath() .. "/ColorThemes/Default_7.0.ReaperThemeZip"
-  if reaper.file_exists(def7) then reaper.OpenColorThemeFile(def7) end
+  local stub = img .. "/accents/_reload.ReaperTheme"
+  if not reaper.file_exists(stub) then
+    write_all(stub, "[color theme]\n[REAPER]\nui_img=\n")
+  end
+  reaper.OpenColorThemeFile(stub)
   reaper.OpenColorThemeFile(theme_file)
   if r then
     M.set_theme_param("umbra_acc_r", r)
@@ -360,27 +379,6 @@ function M.rgba_u32(r, g, b, a)
   b = math.max(0, math.min(255, math.floor(b + 0.5)))
   a = math.max(0, math.min(255, math.floor(a + 0.5)))
   return (r << 24) | (g << 16) | (b << 8) | a
-end
-
--- Cleanly remove all Umbra Track Tap JSFX instances from the open project
-function M.remove_all_taps()
-  reaper.PreventUIRefresh(1)
-  local removed = 0
-  local n = reaper.CountTracks(0)
-  for idx = -1, n - 1 do
-    local tr = idx == -1 and reaper.GetMasterTrack(0) or reaper.GetTrack(0, idx)
-    if tr then
-      for fx = reaper.TrackFX_GetCount(tr) - 1, 0, -1 do
-        local _, nm = reaper.TrackFX_GetFXName(tr, fx, "")
-        if nm and nm:find(M.TAP_FX_NAME, 1, true) then
-          reaper.TrackFX_Delete(tr, fx)
-          removed = removed + 1
-        end
-      end
-    end
-  end
-  reaper.PreventUIRefresh(-1)
-  return removed
 end
 
 -- Compact Top Ruler & Main Toolbar (40 px vs REAPER 7.8x default 86 px with empty Region/Marker lanes).

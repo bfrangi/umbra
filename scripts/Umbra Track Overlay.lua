@@ -20,9 +20,6 @@ if cmd_id and cmd_id > 0 then
   reaper.RefreshToolbar2(section_id, cmd_id)
 end
 
--- Earlier Umbra versions put a meter plugin (Umbra Track Tap) on tracks; remove any that are left
-UI.remove_all_taps()
-
 local ctx = ImGui.CreateContext("Umbra Track Overlay", ImGui.ConfigFlags_NoSavedSettings)
 local font_sm = UI.create_font(ImGui, true, 11, true)
 ImGui.Attach(ctx, font_sm)

@@ -32,14 +32,49 @@
 - **Live Theme & Visualiser Settings (`Umbra Settings.lua`)**
   - Click the **gear button** on the right side of the Transport (or run `Options: Show theme adjuster`) to live-tune track tinting, nested folder indent, hierarchy track coloring, inline FX/Sends width, and track overlays. Right-click any slider to reset its default.
 
-- **Command Palette & Live Shortcut Cheat-Sheet (`Umbra Command Palette.lua`, `Ctrl+K`)**
-  - Press **`Ctrl+K`** anywhere to fuzzy-search visualiser toggles, theme settings, or any of REAPER's 4,000+ actions, or press **`Tab`** to view a live searchable cheat-sheet of your active shortcuts and mouse habits.
+- **Command Palette & Live Shortcut Cheat-Sheet (`Umbra Command Palette.lua`, `Ctrl+K` / `Cmd+K`)**
+  - Press **`Ctrl+K`** (`Cmd+K` on macOS) anywhere to fuzzy-search visualiser toggles, theme settings, or any of REAPER's 4,000+ actions, or press **`Tab`** to view a live searchable cheat-sheet of your active shortcuts and mouse habits.
 
 ## Installation
 
 1. Ensure **REAPER 7.0+**, **SWS Extension**, and **ReaImGui** (via [ReaPack](https://reapack.com)) are installed.
-2. In REAPER, open **Actions > Show action list > New action > Load ReaScript...**, choose `Umbra Setup.lua`, and click **Run**.
-3. Restart REAPER once so the updated shortcuts take effect.
+2. *(Windows only)* Open the `fonts/` folder, select the four `.ttf` / `.otf` files, right-click, and choose **Install** so REAPER's track and transport labels use **IBM Plex Sans** and **Fira Mono**. *(On macOS and Linux, `Umbra Setup.lua` installs the fonts automatically.)*
+3. In REAPER, open **Actions > Show action list > New action > Load ReaScript...**, choose `Umbra Setup.lua`, and click **Run**.
+4. During setup, choose **Yes** if you also want Umbra's optional keyboard shortcuts and mousewheel/Piano Roll workflow (your existing `reaper-kb.ini` and `reaper-mouse.ini` are backed up automatically to `*.umbra.bak`), or **No** to install only the theme, fonts, and scripts.
+5. Restart REAPER once if you enabled the optional shortcuts (or on Linux, to activate `libSwell-user.colortheme`).
+
+### Launching the Loudness Overlay
+
+`Umbra Track Overlay.lua` is plugin-free and runs on demand (nothing runs in the background unless you start it):
+- Toggle it anytime from **`Ctrl+K` / `Cmd+K`** (`Visualiser: Toggle All Track Overlays`), from **Umbra Settings** (`Show Loudness Overlay`), or from REAPER's **Action List** (`Umbra Track Overlay`).
+- If you want it active automatically every time REAPER starts, copy its Command ID in the Action List and set it via **Extensions > Startup actions > Set global startup action** (SWS).
+
+## Optional Shortcuts & Mouse Workflow
+
+If you choose **Yes** when `Umbra Setup.lua` asks to apply workflow bindings:
+
+| Input | Scope | Action |
+| :--- | :--- | :--- |
+| `Ctrl+K` (`Cmd+K` on macOS) | Global & Piano Roll | Open / close Umbra Command Palette & Live Cheat-Sheet |
+| `F1` | Global & Piano Roll | Focus Playlist (Arrange timeline) — also closes Piano Roll |
+| `F2` | Global & Piano Roll | Open / close Piano Roll on selected MIDI clip |
+| `F3` | Global & Piano Roll | Show / hide Mixer |
+| `Shift+F3` | Global & Piano Roll | Dock / float Mixer rack |
+| `Ctrl+H` | Global & Piano Roll | MIDI Panic — immediately stop all stuck synth notes |
+| `Scroll` | Playlist & Piano Roll | Scroll vertically (tracks or pitch rows) |
+| `Ctrl+Scroll` (`Cmd+Scroll`) | Playlist & Piano Roll | Zoom horizontally (time scale) |
+| `Shift+Scroll` | Playlist & Piano Roll | Scroll horizontally in time |
+| `Ctrl+Shift+Scroll` (`Cmd+Shift+Scroll`) | Playlist & Piano Roll | Zoom vertically (track heights or note rows) |
+| `Alt+Scroll` | Piano Roll | Adjust velocity / CC value for events |
+| `Left-click` / `Right-drag` | Piano Roll | Insert note immediately / sweep across notes to delete |
+| `Ctrl+Drag` (`Cmd+Drag`) | Playlist | Duplicate MIDI clip as a linked pattern copy |
+
+## Uninstalling / Restoring Previous Settings
+
+1. Switch back to another theme under **Options > Themes**.
+2. In REAPER's resource folder (**Options > Show REAPER resource path in explorer/finder**):
+   - Remove `ColorThemes/Umbra.ReaperTheme`, `ColorThemes/Umbra/`, `Scripts/Umbra/`, and `Scripts/Cockos/Umbra Settings.lua`.
+   - If you applied the optional shortcuts, mouse modifiers, or Linux menu theme, restore your original configs by renaming `reaper-kb.ini.umbra.bak`, `reaper-mouse.ini.umbra.bak`, and (on Linux) `libSwell-user.colortheme.umbra.bak` back to their original filenames while REAPER is closed.
 
 ## Building From Source
 
@@ -51,6 +86,8 @@ python3 tools/build_theme.py
 
 Outputs the folder theme in `dist/ColorThemes/` (with one accent set per accent choice in `Umbra/accents/`) and the Linux menu theme `dist/libSwell-user.colortheme`.
 
-## License
+## License & Trademarks
 
-MIT License — see [LICENSE](LICENSE). Bundled fonts (**IBM Plex Sans** and **Fira Mono**) are licensed under the SIL Open Font License 1.1 (`fonts/OFL-ATTRIBUTION.txt`).
+- **Code & theme assets:** MIT License — see [LICENSE](LICENSE).
+- **Bundled fonts:** **IBM Plex Sans** and **Fira Mono** are licensed under the SIL Open Font License 1.1 — see [`fonts/OFL-ATTRIBUTION.txt`](fonts/OFL-ATTRIBUTION.txt).
+- **Trademarks:** REAPER is a trademark of Cockos Incorporated. Umbra is an independent community project and is not affiliated with or endorsed by Cockos.

@@ -96,7 +96,7 @@ def drawmode(alpha_0_1: float, mode: int = 0) -> int:
     return (1 << 17) | (a << 8) | mode
 
 
-def encode_logfont(height_px: int, weight: int = 400, face: str = "Inter") -> str:
+def encode_logfont(height_px: int, weight: int = 400, face: str = "IBM Plex Sans") -> str:
     face_bytes = face.encode("ascii", "ignore")[:31]
     face_padded = face_bytes + b"\x00" * (32 - len(face_bytes))
     raw = struct.pack(
