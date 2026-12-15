@@ -2,11 +2,15 @@
 
 **Umbra** is an open-source, general-purpose coal-gray theme and lightweight workflow suite for **REAPER 7+** on Windows, macOS, and Linux.
 
-![Umbra Arrange View — Coal-gray surfaces, nested folders, inline FX & sends, compact 40 px ruler, and smooth automation](assets/screenshots/arrange.png)
+![Umbra Arrange View — Coal-gray surfaces, live track LUFS badges, per-clip loudness lines, nested folders, inline FX & sends, and smooth automation](assets/screenshots/arrange.png)
 
-| Piano Roll (MIDI Editor) | Mixer & Live Theme Customiser |
+| Audio Align & Non-Linear Speed Warp (`F4`) | Mixer & Live Theme Customiser |
 | :---: | :---: |
-| ![Umbra Piano Roll](assets/screenshots/pianoroll.png) | ![Umbra Mixer and Settings](assets/screenshots/mixer-and-settings.png) |
+| ![Umbra Audio Align](assets/screenshots/audio-align.png) | ![Umbra Mixer and Settings](assets/screenshots/mixer-and-settings.png) |
+
+<p align="center">
+  <img src="assets/screenshots/pianoroll.png" alt="Umbra Piano Roll MIDI Editor" width="100%">
+</p>
 
 ## Highlights
 
@@ -29,8 +33,25 @@
   - **Hover-only automation handles:** unselected automation handle circles stay hidden for smooth curves until your cursor hovers over an automation lane.
   - Values are exact where a track's meter shows loudness (one switch in Umbra Settings sets all meters to LUFS); otherwise they are estimated from the peak meter and marked with `~`.
 
+- **Audio Align & Non-Linear Time Warp (`Umbra Audio Align.lua`, `F4`)** — Logic Flex / Studio One–style audio timing & curve warper powered by REAPER's native **élastique 3 Pro** stretch engine:
+  - **Transient Detection:** High-pass log-energy onset detector finds attacks across guitars, bass, drums, keys, and vocals even over sustained notes (`Sensitivity` and `Min Transient Gap`), with an optional **Preserve Transient Attack (35 ms)** toggle so attacks stay at `1.00×` natural speed while only the sustain stretches.
+  - **1-Step Tempo & Track-to-Track Reference Alignment:** Pick a **`Beat Grid`** (`1/4`–`1/32`, Triplets, or `Project Grid`, plus `Swing` and `Capture Window`) — or Shift-select two audio clips (or pin a **`Guide Clip`**) to tighten double-tracked guitars or backing vocals directly to another clip's transients (`Tighten to Guide`).
+  - **Dedicated Non-Linear `SPEED` Lane:** Clean two-lane macOS editor separates horizontal timing markers (in the **Waveform** lane) from non-linear speed ramps (in the **`SPEED`** lane below) — tilt all segments with **`Speed Tilt`** or drag the left/right side of any segment up or down for quicker start vs. quicker end, with per-clip persistence and 64-step **Undo / Redo** (`Ctrl+Z` / `Cmd+Z`).
+
+- **Non-Destructive Clip Gain Rider (`Umbra Gain Rider.lua`)** — plugin-free vocal, bass, and phrase leveler:
+  - Analyses phrase loudness (`Fast`, `Medium`, or `Phrase` zero-lag response) and writes directly to REAPER's pre-FX **Take Volume envelope**, keeping breaths and silent gaps gated at `0.0 dB` unity gain while displaying both the original shadow and post-rider leveled waveform live.
+
+- **Quick FX & Instrument Adder (`Umbra Quick FX.lua`, `Ctrl+F` / `Cmd+F`)** — Spotlight-style plugin launcher:
+  - Fuzzy-searches all installed `CLAP`, `VST3`, `AU`, `VST`, `LV2`, and `JSFX` plugins with `All / Effects / Instruments / JSFX` filters and a top `RECENT` list (`Enter` adds & opens UI, `Shift+Enter` adds silently, `Alt+Enter` adds as clip FX, `Ctrl+Enter` / `Cmd+Enter` stays open).
+
+- **Zero-Overlay Live MIDI Chord Lane (`Umbra Chord Stamper.lua`, Piano Roll `CHD` toolbar button)** — auto-updating native chord annotator:
+  - Identifies polyphonic triads, 7ths, 9ths/11ths/13ths, suspended/altered chords, and slash inversions (`Fm9`, `Dbmaj7`, `Ab/C`), stamping them directly into the Piano Roll's bottom **Text Events Annotation Lane**, onto Playlist MIDI clips as **Take Markers**, and into REAPER's Notation view — and automatically updates chords in real time as you add, move, delete, or undo notes while **`CHD`** is active.
+
+- **Native Adaptive Zoom Grid (`Umbra Adaptive Grid.lua`, Main Toolbar toggle next to Grid & Snap)**
+  - Active by default (zero overlays): automatically scales both visual grid lines and snap across `8 Bars → 4 Bars → 1 Bar → 1/4 → 1/8 → 1/16 → 1/32 → 1/64` as you zoom horizontally.
+
 - **Live Theme & Visualiser Settings (`Umbra Settings.lua`)**
-  - Click the **gear button** on the right side of the Transport (or run `Options: Show theme adjuster`) to live-tune track tinting, nested folder indent, hierarchy track coloring, inline FX/Sends width, and track overlays. Right-click any slider to reset its default.
+  - Click the **gear button** on the right side of the Transport (or run `Options: Show theme adjuster`) to live-tune accent colors, Adaptive Zoom Grid, track tinting, nested folder indent, hierarchy track coloring, inline FX/Sends width, and track overlays. Right-click any slider to reset its default.
 
 - **Command Palette & Live Shortcut Cheat-Sheet (`Umbra Command Palette.lua`, `Ctrl+K` / `Cmd+K`)**
   - Press **`Ctrl+K`** (`Cmd+K` on macOS) anywhere to fuzzy-search visualiser toggles, theme settings, or any of REAPER's 4,000+ actions, or press **`Tab`** to view a live searchable cheat-sheet of your active shortcuts and mouse habits.
@@ -42,6 +63,8 @@
 3. In REAPER, open **Actions > Show action list > New action > Load ReaScript...**, choose `Umbra Setup.lua`, and click **Run**.
 4. During setup, choose **Yes** if you also want Umbra's optional keyboard shortcuts and mousewheel/Piano Roll workflow (your existing `reaper-kb.ini` and `reaper-mouse.ini` are backed up automatically to `*.umbra.bak`), or **No** to install only the theme, fonts, and scripts.
 5. Restart REAPER once if you enabled the optional shortcuts (or on Linux, to activate `libSwell-user.colortheme`).
+
+> **Linux (GNOME / Ubuntu / Pop!_OS) tip:** If `Alt + Click` to delete inline FX or sends doesn't reach REAPER, GNOME is capturing `Alt + Drag` for moving windows. Switch GNOME's window-drag key to `Super` with `gsettings set org.gnome.desktop.wm.preferences mouse-button-modifier '<Super>'`.
 
 ### Launching the Loudness Overlay
 
@@ -60,6 +83,7 @@ If you choose **Yes** when `Umbra Setup.lua` asks to apply workflow bindings:
 | `F2` | Global & Piano Roll | Open / close Piano Roll on selected MIDI clip |
 | `F3` | Global & Piano Roll | Show / hide Mixer |
 | `Shift+F3` | Global & Piano Roll | Dock / float Mixer rack |
+| `F4` | Global & Piano Roll | Open / close Audio Align & Non-Linear Time Warp |
 | `Ctrl+H` | Global & Piano Roll | MIDI Panic — immediately stop all stuck synth notes |
 | `Scroll` | Playlist & Piano Roll | Scroll vertically (tracks or pitch rows) |
 | `Ctrl+Scroll` (`Cmd+Scroll`) | Playlist & Piano Roll | Zoom horizontally (time scale) |
