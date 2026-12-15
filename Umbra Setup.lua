@@ -110,7 +110,13 @@ end
 -- 4. Install Umbra Scripts in Scripts/Umbra/ + a 1-line forwarding stub in Scripts/Cockos/Umbra Settings.lua
 reaper.RecursiveCreateDirectory(RES .. "/Scripts/Umbra", 0)
 reaper.RecursiveCreateDirectory(RES .. "/Scripts/Cockos", 0)
-for _, fn in ipairs({"umbra_ui.lua", "umbra_clips.lua", "Umbra Settings.lua", "Umbra Track Overlay.lua", "Umbra Command Palette.lua"}) do
+local script_files = {
+  "umbra_ui.lua", "umbra_clips.lua",
+  "Umbra Settings.lua", "Umbra Track Overlay.lua", "Umbra Command Palette.lua",
+  "Umbra Audio Align.lua", "Umbra Gain Rider.lua", "Umbra Quick FX.lua",
+  "Umbra Chord Stamper.lua", "Umbra Adaptive Grid.lua",
+}
+for _, fn in ipairs(script_files) do
   copy_file(HERE .. "/scripts/" .. fn, RES .. "/Scripts/Umbra/" .. fn)
 end
 os.remove(RES .. "/Scripts/Cockos/umbra_ui.lua") -- clean up older duplicate if present
@@ -122,9 +128,15 @@ write_bin(
 -- Register actions in REAPER's Action List
 reaper.AddRemoveReaScript(true, 0, RES .. "/Scripts/Umbra/Umbra Settings.lua", false)
 local ov_cmd       = reaper.AddRemoveReaScript(true, 0, RES .. "/Scripts/Umbra/Umbra Track Overlay.lua", false)
+local align_cmd    = reaper.AddRemoveReaScript(true, 0, RES .. "/Scripts/Umbra/Umbra Audio Align.lua", false)
+local rider_cmd    = reaper.AddRemoveReaScript(true, 0, RES .. "/Scripts/Umbra/Umbra Gain Rider.lua", false)
+local qfx_cmd      = reaper.AddRemoveReaScript(true, 0, RES .. "/Scripts/Umbra/Umbra Quick FX.lua", false)
+local adap_cmd     = reaper.AddRemoveReaScript(true, 0, RES .. "/Scripts/Umbra/Umbra Adaptive Grid.lua", false)
+local chd_main     = reaper.AddRemoveReaScript(true, 0, RES .. "/Scripts/Umbra/Umbra Chord Stamper.lua", false)
+local chd_midi     = reaper.AddRemoveReaScript(true, 32060, RES .. "/Scripts/Umbra/Umbra Chord Stamper.lua", false)
 local cmd_pal_main = reaper.AddRemoveReaScript(true, 0, RES .. "/Scripts/Umbra/Umbra Command Palette.lua", false)
 local cmd_pal_midi = reaper.AddRemoveReaScript(true, 32060, RES .. "/Scripts/Umbra/Umbra Command Palette.lua", true)
-done[#done + 1] = "- Installed Umbra Settings, Track Overlay, and Command Palette actions"
+done[#done + 1] = "- Installed Umbra Settings, Track Overlay, Audio Align, Gain Rider, Quick FX, Live Chord Lane, Adaptive Grid, and Command Palette actions"
 
 -- Keep the accent color chosen in Umbra Settings when reinstalling or updating
 local accent = reaper.GetExtState("Umbra_Theme", "accent")
@@ -148,20 +160,118 @@ end
 if reaper.GetToggleCommandState(43716) == 0 then reaper.Main_OnCommand(43716, 0) end
 reaper.GetSetProjectInfo(0, "RULER_HEIGHT", 40, true)
 reaper.Main_OnCommand(42321, 0)
-done[#done + 1] = "- Enabled inline FX/Sends on tracks and compact 40 px top ruler"
+do
+  local UI = dofile(RES .. "/Scripts/Umbra/umbra_ui.lua")
+  UI.set_adaptive_grid(true)
+end
+-- One-shot boot initializer in Scripts/__startup.lua (zero defer loop!) so Adaptive Zoom Grid & its Main Toolbar
+-- LED start active on every cold REAPER launch while preserving any existing user __startup.lua content.
+do
+  local st_path = RES .. "/Scripts/__startup.lua"
+  local cur_st  = read_bin(st_path) or ""
+  cur_st = cur_st:gsub("\n?%-%- BEGIN UMBRA STARTUP.-%-%- END UMBRA STARTUP\n?", "")
+  local block = table.concat({
+    "-- BEGIN UMBRA STARTUP",
+    "do",
+    "  local p = reaper.GetResourcePath() .. \"/Scripts/Umbra/umbra_ui.lua\"",
+    "  if reaper.file_exists(p) then",
+    "    local ok, UI = pcall(dofile, p)",
+    "    if ok and UI and UI.set_adaptive_grid then UI.set_adaptive_grid(UI.is_adaptive_grid()) end",
+    "  end",
+    "end",
+    "-- END UMBRA STARTUP",
+  }, "\n")
+  write_bin(st_path, (cur_st ~= "" and (cur_st .. "\n") or "") .. block .. "\n")
+end
+done[#done + 1] = "- Enabled inline FX/Sends on tracks, compact 40 px top ruler, and default-active Adaptive Zoom Grid"
 
--- Set terminate-on-reinvoke flag (256) on Command Palette & Overlay so re-triggering toggles cleanly without popup dialog
-local rs_ov   = ov_cmd and reaper.ReverseNamedCommandLookup(ov_cmd)
-local rs_main = cmd_pal_main and reaper.ReverseNamedCommandLookup(cmd_pal_main)
-local rs_midi = cmd_pal_midi and reaper.ReverseNamedCommandLookup(cmd_pal_midi)
-local kb_path = RES .. "/reaper-kb.ini"
+-- Set terminate-on-reinvoke flag (256) on Umbra tools so re-triggering toggles cleanly without popup dialog
+local rs_ov       = ov_cmd and reaper.ReverseNamedCommandLookup(ov_cmd)
+local rs_align    = align_cmd and reaper.ReverseNamedCommandLookup(align_cmd)
+local rs_rider    = rider_cmd and reaper.ReverseNamedCommandLookup(rider_cmd)
+local rs_qfx      = qfx_cmd and reaper.ReverseNamedCommandLookup(qfx_cmd)
+local rs_adap     = adap_cmd and reaper.ReverseNamedCommandLookup(adap_cmd)
+local rs_chd_main = chd_main and reaper.ReverseNamedCommandLookup(chd_main)
+local rs_chd_midi = chd_midi and reaper.ReverseNamedCommandLookup(chd_midi)
+local rs_main     = cmd_pal_main and reaper.ReverseNamedCommandLookup(cmd_pal_main)
+local rs_midi     = cmd_pal_midi and reaper.ReverseNamedCommandLookup(cmd_pal_midi)
+local kb_path     = RES .. "/reaper-kb.ini"
 local kb = read_bin(kb_path) or ""
-for _, rs in ipairs({rs_ov, rs_main, rs_midi}) do
+for _, rs in ipairs({rs_ov, rs_align, rs_rider, rs_qfx, rs_chd_main, rs_chd_midi, rs_main, rs_midi}) do
   if rs then
     kb = kb:gsub("SCR (%d+) (%d+) " .. rs, function(flags, sec)
       return "SCR " .. (tonumber(flags) | 256) .. " " .. sec .. " " .. rs
     end)
   end
+end
+
+-- Install native toolbar toggle buttons (Adaptive Zoom Grid next to Grid/Snap on Main Toolbar;
+-- Live Chord Lane 'CHD' on Piano Roll Toolbar) in reaper-menu.ini, backing up any existing file first.
+do
+  local menu_path = RES .. "/reaper-menu.ini"
+  backup_once(menu_path)
+  local cur_menu = read_bin(menu_path) or ""
+  local function strip_ini_section(txt, header)
+    local pat = "%[" .. header:gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1") .. "%]\r?\n[^%[]*"
+    return (txt:gsub(pat, ""))
+  end
+  cur_menu = strip_ini_section(cur_menu, "Main toolbar")
+  cur_menu = strip_ini_section(cur_menu, "MIDI piano roll toolbar")
+
+  local main_tb = {
+    "[Main toolbar]",
+    "item_0=40023 New project...",
+    "item_1=40025 Open project...",
+    "item_2=40026 Save project",
+    "item_3=40021 Project settings...",
+    "item_4=40029 Undo",
+    "item_5=40030 Redo",
+    "item_6=40364 Enable metronome",
+    "item_7=42616 Marquee selection",
+    "item_8=40041 Enable auto-crossfade",
+    "item_9=1156 Enable item and track media/razor edit grouping",
+    "item_10=1162 Toggle ripple editing",
+    "item_11=40070 Move envelope points with media items",
+    "item_12=40145 Show arrange view grid",
+    "item_13=1157 Enable snapping",
+  }
+  if rs_adap then
+    main_tb[#main_tb + 1] = "item_14=_" .. rs_adap .. " Adaptive zoom grid"
+    main_tb[#main_tb + 1] = "icon_14=toolbar_umbra_adaptive_grid.png"
+    main_tb[#main_tb + 1] = "item_15=1135 Enable locking"
+    main_tb[#main_tb + 1] = "item_16=42618 Razor editing"
+  else
+    main_tb[#main_tb + 1] = "item_14=1135 Enable locking"
+    main_tb[#main_tb + 1] = "item_15=42618 Razor editing"
+  end
+
+  local midi_tb = {
+    "[MIDI piano roll toolbar]",
+    "item_0=40042 Mode: piano roll",
+    "item_1=40043 Mode: named notes",
+    "item_2=40056 Mode: event list",
+    "item_3=40954 Mode: musical notation",
+    "item_4=40449 Rectangular notes (normal mode)",
+    "item_5=40448 Triangular notes (drum mode)",
+    "item_6=40450 Diamond notes (drum mode)",
+    "item_7=40471 Filter",
+    "item_8=40818 Track List",
+    "item_9=40009 Quantize",
+    "item_10=1215 CC selection follows note selection",
+    "item_11=1017 Show grid",
+    "item_12=1014 Snap to grid",
+    "item_13=40481 Step sequencing: use all MIDI inputs for step recording",
+    "item_14=40018 Dock editor",
+  }
+  if rs_chd_midi then
+    midi_tb[#midi_tb + 1] = "item_15=_" .. rs_chd_midi .. " Live chord annotation lane"
+    midi_tb[#midi_tb + 1] = "icon_15=toolbar_umbra_chords.png"
+  end
+
+  local combined = table.concat(main_tb, "\n") .. "\n\n" .. table.concat(midi_tb, "\n") .. "\n"
+  if cur_menu:match("%S") then combined = cur_menu:gsub("%s+$", "") .. "\n\n" .. combined end
+  write_bin(menu_path, combined)
+  done[#done + 1] = "- Added Adaptive Zoom Grid toggle to Main Toolbar and Live Chords (CHD) toggle to Piano Roll Toolbar"
 end
 
 -- 6. Optional keyboard shortcuts & mouse workflow (prompt user; back up existing configs first)
@@ -173,7 +283,8 @@ else
     "Also apply Umbra's optional keyboard shortcuts and mouse workflow?",
     "",
     "  • " .. MOD .. "+K: Command Palette & Live Shortcut Cheat-Sheet",
-    "  • F1 / F2 / F3 / Shift+F3: Playlist, Piano Roll, Mixer, Dock/Float Mixer",
+    "  • " .. MOD .. "+F: Quick FX & Instrument Adder Popup",
+    "  • F1 / F2 / F3 / Shift+F3 / F4: Playlist, Piano Roll, Mixer, Dock/Float Mixer, Audio Align",
     "  • Ctrl+H: MIDI Panic (stop all stuck synth notes)",
     "  • Scroll / " .. MOD .. "+Scroll / Shift+Scroll / " .. MOD .. "+Shift+Scroll: Scroll & Zoom",
     "  • Piano Roll: Left-click insert note, right-drag delete, " .. MOD .. "+drag linked MIDI copies",
@@ -199,16 +310,16 @@ if apply_workflow then
     reaper.SNM_SetIntConfigVar("multitouch", mt | 1024)  -- bit 1024 (0x400): natural horizontal touchpad scroll direction
   end
 
-  -- Only replace the specific keys Umbra binds (never touch F4..F12 or any other user shortcuts!)
+  -- Only replace the specific keys Umbra binds (never touch F5..F12 or any other user shortcuts!)
   local panic_flag = IS_MAC and 33 or 9 -- 33 = physical Control+H on macOS (avoids Cmd+H Hide App); 9 = Ctrl+H on Win/Linux
   local filtered = {}
   for line in kb:gmatch("[^\r\n]+") do
     local fl, vk = line:match("^KEY (%d+) (%d+) ")
     fl, vk = tonumber(fl), tonumber(vk)
     local drop = false
-    if fl == 1 and vk and (vk >= 112 and vk <= 114) then drop = true end
+    if fl == 1 and vk and (vk >= 112 and vk <= 115) then drop = true end
     if fl == 5 and vk == 114 then drop = true end
-    if fl == 9 and vk == 75 then drop = true end
+    if fl == 9 and (vk == 75 or vk == 70) then drop = true end
     if (fl == 9 or fl == 33) and vk == 72 then drop = true end
     if fl == 255 and vk and vk >= 248 and vk <= 253 then drop = true end
     if not drop then filtered[#filtered + 1] = line end
@@ -219,15 +330,21 @@ if apply_workflow then
   filtered[#filtered + 1] = "KEY 1 113 40153 0"
   filtered[#filtered + 1] = "KEY 1 114 40078 0"
   filtered[#filtered + 1] = "KEY 5 114 40083 0"
+  if rs_align then filtered[#filtered + 1] = "KEY 1 115 _" .. rs_align .. " 0" end
   filtered[#filtered + 1] = "KEY 1 112 2 32060"
   filtered[#filtered + 1] = "KEY 1 113 2 32060"
   filtered[#filtered + 1] = "KEY 1 114 40401 32060"
   filtered[#filtered + 1] = "KEY 5 114 40401 32060"
+  filtered[#filtered + 1] = "KEY 1 115 40401 32060"
   filtered[#filtered + 1] = "KEY 1 114 0 32061"
   filtered[#filtered + 1] = "KEY " .. panic_flag .. " 72 40345 0"
   filtered[#filtered + 1] = "KEY " .. panic_flag .. " 72 40435 32060"
   if rs_main then filtered[#filtered + 1] = "KEY 9 75 _" .. rs_main .. " 0" end
   if rs_midi then filtered[#filtered + 1] = "KEY 9 75 _" .. rs_midi .. " 32060" end
+  if rs_qfx then
+    filtered[#filtered + 1] = "KEY 9 70 _" .. rs_qfx .. " 0"
+    filtered[#filtered + 1] = "KEY 9 70 40401 32060" -- pass Ctrl+F / Cmd+F through from Piano Roll too
+  end
   filtered[#filtered + 1] = "KEY 255 248 989 0"
   filtered[#filtered + 1] = "KEY 255 249 990 0"
   filtered[#filtered + 1] = "KEY 255 252 977 0"

@@ -88,6 +88,68 @@ local function build_umbra_commands()
       stay  = true,
     },
     {
+      title = "FX: Quick Add Plugin or Instrument (Spotlight FX Adder)",
+      badge = "FX",
+      key   = (UI.MOD_PRIMARY or "Ctrl") .. "+F",
+      run   = function()
+        local fp = script_dir .. "/Umbra Quick FX.lua"
+        if reaper.file_exists(fp) then
+          local id = reaper.AddRemoveReaScript(true, 0, fp, false)
+          if id and id > 0 then reaper.Main_OnCommand(id, 0) end
+        end
+      end,
+    },
+    {
+      title = "Audio: Open Audio Align & Non-Linear Time Warp",
+      badge = "AUDIO",
+      key   = "F4",
+      run   = function()
+        local ap = script_dir .. "/Umbra Audio Align.lua"
+        if reaper.file_exists(ap) then
+          local id = reaper.AddRemoveReaScript(true, 0, ap, false)
+          if id and id > 0 then reaper.Main_OnCommand(id, 0) end
+        end
+      end,
+    },
+    {
+      title = "Audio: Open Clip Gain Rider (Non-Destructive Vocal / Bass Leveler)",
+      badge = "AUDIO",
+      key   = "",
+      run   = function()
+        local gp = script_dir .. "/Umbra Gain Rider.lua"
+        if reaper.file_exists(gp) then
+          local id = reaper.AddRemoveReaScript(true, 0, gp, false)
+          if id and id > 0 then reaper.Main_OnCommand(id, 0) end
+        end
+      end,
+    },
+    {
+      title = "MIDI: Live Auto-Updating Chord Annotation Lane (Toggle)",
+      badge = (reaper.GetExtState(UI.EXT_SECTION, "live_chords") == "1") and "ON" or "OFF",
+      key   = "CHD",
+      run   = function()
+        local cp = script_dir .. "/Umbra Chord Stamper.lua"
+        if reaper.file_exists(cp) then
+          local id = reaper.AddRemoveReaScript(true, 0, cp, false)
+          if id and id > 0 then reaper.Main_OnCommand(id, 0) end
+        end
+      end,
+      stay  = true,
+    },
+    {
+      title = "MIDI: Clear Stamped Chord Names from Clip",
+      badge = "MIDI",
+      key   = "",
+      run   = function()
+        local cp = script_dir .. "/Umbra Chord Stamper.lua"
+        if reaper.file_exists(cp) then
+          UMBRA_CHORD_CLEAR = true
+          dofile(cp)
+          UMBRA_CHORD_CLEAR = false
+        end
+      end,
+    },
+    {
       title = "Theme: Open Umbra Settings & Customiser",
       badge = "UMBRA",
       key   = "Gear",
@@ -110,6 +172,15 @@ local function build_umbra_commands()
       key   = "",
       run   = function()
         UI.set_compact_ruler(not UI.is_compact_ruler())
+      end,
+      stay  = true,
+    },
+    {
+      title = "Layout: Adaptive Zoom Grid (Scale Snap Division Automatically with Zoom)",
+      badge = UI.is_adaptive_grid() and "ON" or "OFF",
+      key   = "",
+      run   = function()
+        UI.set_adaptive_grid(not UI.is_adaptive_grid())
       end,
       stay  = true,
     },
@@ -254,6 +325,7 @@ local CORE_WORKFLOW = {
   { key = "F2",                        scope = "Windows",    desc = "Open / close Piano Roll on selected MIDI clip" },
   { key = "F3",                        scope = "Windows",    desc = "Show / hide Mixer" },
   { key = "Shift+F3",                  scope = "Windows",    desc = "Dock / float Mixer rack (toggle docked vs separate window)" },
+  { key = "F4",                        scope = "Windows",    desc = "Open / close Audio Align & Non-Linear Time Warp editor" },
   { key = "Ctrl+H",                    scope = "Anywhere",   desc = "MIDI Panic — immediately stop all stuck synth notes" },
   { key = "Scroll",                    scope = "Anywhere",   desc = "Scroll vertically (tracks up/down, or Piano Roll pitch rows)" },
   { key = MOD .. "+Scroll",            scope = "Anywhere",   desc = "Zoom horizontally (time scale)" },
@@ -289,11 +361,8 @@ local function loop()
   ImGui.SetNextWindowPos(ctx, vx + (vw - win_w) * 0.5, vy + (vh - win_h) * 0.34, ImGui.Cond_Appearing)
   ImGui.SetNextWindowSize(ctx, win_w, win_h, ImGui.Cond_Always)
 
-  local wflags = ImGui.WindowFlags_NoTitleBar
-               | ImGui.WindowFlags_NoResize
-               | ImGui.WindowFlags_NoCollapse
-               | ImGui.WindowFlags_NoSavedSettings
-  if ImGui.WindowFlags_NoDocking then wflags = wflags | ImGui.WindowFlags_NoDocking end
+  local wflags = UI.dialog_flags(ImGui, ImGui.WindowFlags_NoResize)
+  local bflag  = rawget(ImGui, "ChildFlags_Borders") or rawget(ImGui, "ChildFlags_Border") or 1
 
   local visible, open = ImGui.Begin(ctx, "##UmbraCommandPalette", true, wflags)
 
@@ -306,18 +375,26 @@ local function loop()
       focus_search = true
     end
 
-    -- Top Mode Switcher Bar
-    ImGui.PushFont(ctx, font_bold)
-    if ImGui.Selectable(ctx, "  COMMANDS  ", active_tab == 1, 0, 108, 22) then
-      active_tab = 1; focus_search = true
-    end
+    -- Unified Umbra Top Mode Switcher Bar (3px Accent bar + segmented pill tabs + close pill)
+    local hdl = ImGui.GetWindowDrawList(ctx)
+    local hx, hy = ImGui.GetCursorScreenPos(ctx)
+    ImGui.DrawList_AddRectFilled(hdl, hx, hy + 3, hx + 3.5, hy + 21, UI.accent_u32(255), 2.0)
+    ImGui.Dummy(ctx, 8, 24)
     ImGui.SameLine(ctx)
-    if ImGui.Selectable(ctx, "  CHEAT-SHEET  ", active_tab == 2, 0, 122, 22) then
-      active_tab = 2; focus_search = true
+    local ch_tab, nv_tab = UI.segmented(ImGui, ctx, "pal_tabs", active_tab, {
+      { 1, "Commands" },
+      { 2, "Cheat-Sheet" },
+    }, 106, 24)
+    if ch_tab then
+      active_tab = nv_tab
+      focus_search = true
     end
-    ImGui.PopFont(ctx)
-    ImGui.SameLine(ctx, win_w - 248)
-    ImGui.TextDisabled(ctx, "Tab: switch  ·  Enter: run  ·  Esc: close")
+    ImGui.SameLine(ctx, win_w - 260)
+    ImGui.TextDisabled(ctx, "Tab: switch  ·  Enter: run")
+    ImGui.SameLine(ctx, win_w - 42)
+    if ImGui.Button(ctx, "×##pal_close", 28, 24) then
+      open = false
+    end
 
     ImGui.Separator(ctx)
 
@@ -353,7 +430,7 @@ local function loop()
       end
 
       ImGui.Spacing(ctx)
-      if ImGui.BeginChild(ctx, "##cmd_list", -1, -1, ImGui.ChildFlags_Border) then
+      if ImGui.BeginChild(ctx, "##cmd_list", -1, -1, bflag) then
         local dl = ImGui.GetWindowDrawList(ctx)
         for i = 1, #items do
           local it = items[i]
@@ -400,7 +477,7 @@ local function loop()
     else
       -- TAB 2: LIVE SHORTCUT CHEAT-SHEET
       ImGui.Spacing(ctx)
-      if ImGui.BeginChild(ctx, "##cheat_list", -1, -1, ImGui.ChildFlags_Border) then
+      if ImGui.BeginChild(ctx, "##cheat_list", -1, -1, bflag) then
         local dl = ImGui.GetWindowDrawList(ctx)
 
         ImGui.PushFont(ctx, font_bold)
@@ -445,9 +522,9 @@ local function loop()
         ImGui.EndChild(ctx)
       end
     end
+    ImGui.End(ctx)
   end
 
-  ImGui.End(ctx)
   UI.pop_style(ImGui, ctx, sv, sc)
   ImGui.PopFont(ctx)
 
