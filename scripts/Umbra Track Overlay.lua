@@ -413,7 +413,7 @@ local function loop()
           end
         end
       end
-      ImGui.End(ctx)
+      if visible then ImGui.End(ctx) end
     else
       owner.skipped()
     end

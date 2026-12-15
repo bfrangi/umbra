@@ -304,7 +304,9 @@ function M.window_owner(ImGui, ctx)
   return o
 end
 
--- Push the Umbra studio-gray style onto an ImGui context
+-- Push the Umbra coal-gray & borderless-pill design system onto an ImGui context
+-- (matches tools/build_theme.py: #1F2023 base, #26272B rounded cards, #151619 recessed wells,
+--  borderless #313338 matte pills, macOS floating capsule scrollbars, and A_FILL accent states).
 function M.push_style(ImGui, ctx)
   local vars = 0
   local cols = 0
@@ -317,43 +319,56 @@ function M.push_style(ImGui, ctx)
     cols = cols + 1
   end
 
-  sv(ImGui.StyleVar_WindowRounding,   8.0)
-  sv(ImGui.StyleVar_ChildRounding,    6.0)
-  sv(ImGui.StyleVar_FrameRounding,    5.0)
-  sv(ImGui.StyleVar_PopupRounding,    6.0)
-  sv(ImGui.StyleVar_GrabRounding,     4.0)
-  sv(ImGui.StyleVar_TabRounding,      5.0)
-  sv(ImGui.StyleVar_WindowBorderSize, 1.0)
-  sv(ImGui.StyleVar_FrameBorderSize,  1.0)
+  sv(ImGui.StyleVar_WindowRounding,    9.0)
+  sv(ImGui.StyleVar_ChildRounding,     7.0)
+  sv(ImGui.StyleVar_FrameRounding,     6.0)
+  sv(ImGui.StyleVar_PopupRounding,     7.0)
+  sv(ImGui.StyleVar_GrabRounding,      6.0)
+  sv(ImGui.StyleVar_GrabMinSize,      12.0)
+  sv(ImGui.StyleVar_TabRounding,       6.0)
+  sv(ImGui.StyleVar_ScrollbarSize,    10.0)
+  sv(ImGui.StyleVar_ScrollbarRounding, 5.0)
+  sv(ImGui.StyleVar_WindowBorderSize,  1.0)
+  sv(ImGui.StyleVar_ChildBorderSize,   1.0)
+  sv(ImGui.StyleVar_PopupBorderSize,   1.0)
+  sv(ImGui.StyleVar_FrameBorderSize,   0.0) -- borderless rounded pills, matching Umbra's native controls
   sv(ImGui.StyleVar_WindowPadding,    14.0, 12.0)
-  sv(ImGui.StyleVar_FramePadding,     8.0,  5.0)
-  sv(ImGui.StyleVar_ItemSpacing,      8.0,  6.0)
+  sv(ImGui.StyleVar_FramePadding,      9.0,  5.0)
+  sv(ImGui.StyleVar_ItemSpacing,       8.0,  6.0)
 
-  sc(ImGui.Col_WindowBg,             0x232427F8)
-  sc(ImGui.Col_ChildBg,              0x292A2DFF)
-  sc(ImGui.Col_PopupBg,              0x252629FA)
-  sc(ImGui.Col_Border,               0x3E4046FF)
-  sc(ImGui.Col_Text,                 0xF4F5F8FF)
-  sc(ImGui.Col_TextDisabled,         0xA0A4AEFF)
+  sc(ImGui.Col_WindowBg,             0x1F2023FA)
+  sc(ImGui.Col_ChildBg,              0x26272BFF)
+  sc(ImGui.Col_PopupBg,              0x242529FC)
+  sc(ImGui.Col_Border,               0x33353BFF)
+  sc(ImGui.Col_Text,                 0xF2F4F8FF)
+  sc(ImGui.Col_TextDisabled,         0x9296A0FF)
   sc(ImGui.Col_TitleBg,              0x1B1C1FFF)
-  sc(ImGui.Col_TitleBgActive,        0x232427FF)
-  sc(ImGui.Col_FrameBg,              0x18191BFF)
-  sc(ImGui.Col_FrameBgHovered,       0x303236FF)
-  sc(ImGui.Col_FrameBgActive,        0x393B40FF)
-  sc(ImGui.Col_Button,               0x333539FF)
-  sc(ImGui.Col_ButtonHovered,        0x41444AFF)
-  sc(ImGui.Col_ButtonActive,         0x282A2EFF)
-  -- Accent-driven (same accent as the theme's buttons)
+  sc(ImGui.Col_TitleBgActive,        0x1F2023FF)
+  sc(ImGui.Col_FrameBg,              0x151619FF)
+  sc(ImGui.Col_FrameBgHovered,       0x1C1E22FF)
+  sc(ImGui.Col_FrameBgActive,        0x22242AFF)
+  sc(ImGui.Col_Button,               0x313338FF)
+  sc(ImGui.Col_ButtonHovered,        0x3E4047FF)
+  sc(ImGui.Col_ButtonActive,         0x27292DFF)
+  sc(ImGui.Col_ScrollbarBg,          0x00000000)
+  sc(ImGui.Col_ScrollbarGrab,        0x666972BB)
+  sc(ImGui.Col_ScrollbarGrabHovered, 0x90949EEE)
+  sc(ImGui.Col_ScrollbarGrabActive,  M.accent_u32(255, 0.85))
+  -- Bottom-right resize grip: visible but quiet (frameless windows have no OS border to drag)
+  sc(ImGui.Col_ResizeGrip,           0x6A6D7670)
+  sc(ImGui.Col_ResizeGripHovered,    0x9AA0ACC8)
+  sc(ImGui.Col_ResizeGripActive,     M.accent_u32(235))
+  -- Accent-driven states (exact A_FILL mix into coal BASE_DARK (36, 37, 40))
   sc(ImGui.Col_Header,               M.accent_u32(255, 0.38, 42, 43, 47))
   sc(ImGui.Col_HeaderHovered,        M.accent_u32(255, 0.48, 42, 43, 47))
   sc(ImGui.Col_HeaderActive,         M.accent_u32(255, 0.58, 42, 43, 47))
   sc(ImGui.Col_SliderGrab,           M.accent_u32(255))
-  sc(ImGui.Col_SliderGrabActive,     M.accent_u32(255, 0.65))
+  sc(ImGui.Col_SliderGrabActive,     M.accent_u32(255, 0.72))
   sc(ImGui.Col_CheckMark,            M.accent_u32(255))
-  sc(ImGui.Col_Tab,                  0x292B2FFF)
-  sc(ImGui.Col_TabHovered,           0x3C3E45FF)
-  sc(ImGui.Col_TabSelected,          M.accent_u32(255, 0.40, 36, 37, 40))
-  sc(ImGui.Col_Separator,            0x3A3C42FF)
+  sc(ImGui.Col_Tab,                  0x28292EFF)
+  sc(ImGui.Col_TabHovered,           0x3A3D44FF)
+  sc(ImGui.Col_TabSelected,          M.accent_u32(255, 0.46, 36, 37, 40))
+  sc(ImGui.Col_Separator,            0x313339FF)
 
   return vars, cols
 end
@@ -361,6 +376,355 @@ end
 function M.pop_style(ImGui, ctx, vars, cols)
   if cols > 0 then ImGui.PopStyleColor(ctx, cols) end
   if vars > 0 then ImGui.PopStyleVar(ctx, vars) end
+end
+
+-- Shared frameless window flags across Umbra tools (eliminates stock Dear ImGui collapse bar)
+function M.dialog_flags(ImGui, extra)
+  local fl = ImGui.WindowFlags_NoTitleBar
+           | ImGui.WindowFlags_NoCollapse
+           | ImGui.WindowFlags_NoSavedSettings
+  if rawget(ImGui, "WindowFlags_NoDocking") then
+    fl = fl | ImGui.WindowFlags_NoDocking
+  end
+  if extra then fl = fl | extra end
+  return fl
+end
+
+-- Borderless rounded pill button: lights up in Umbra's A_FILL accent when active == true
+function M.pill_button(ImGui, ctx, label, active, w, h)
+  w, h = w or 0, h or 0
+  local pushed_pad = false
+  if h > 0 then
+    local _, th = ImGui.CalcTextSize(ctx, (label:gsub("##.*$", "")))
+    ImGui.PushStyleVar(ctx, ImGui.StyleVar_FramePadding, 7.0, math.max(1.0, math.floor((h - th) * 0.5)))
+    pushed_pad = true
+  end
+  if active then
+    ImGui.PushStyleColor(ctx, ImGui.Col_Button,        M.accent_u32(255, 0.54, 36, 37, 40))
+    ImGui.PushStyleColor(ctx, ImGui.Col_ButtonHovered, M.accent_u32(255, 0.66, 36, 37, 40))
+    ImGui.PushStyleColor(ctx, ImGui.Col_ButtonActive,  M.accent_u32(255, 0.42, 36, 37, 40))
+    ImGui.PushStyleColor(ctx, ImGui.Col_Text,          0xFFFFFFFF)
+  end
+  local clicked = ImGui.Button(ctx, label, w, h)
+  if active then
+    ImGui.PopStyleColor(ctx, 4)
+  end
+  if pushed_pad then
+    ImGui.PopStyleVar(ctx, 1)
+  end
+  return clicked
+end
+
+-- Genuine macOS NSSegmentedControl capsule: options = { { value1, "Label 1" }, ... }
+-- Draws a unified recessed coal capsule container with exact pixel-centered labels and an elevated accent thumb.
+function M.segmented(ImGui, ctx, id, cur_val, options, item_w, item_h)
+  local changed, picked = false, cur_val
+  local h   = math.max(22, item_h or 24)
+  local pad = 2.0
+  local segs = {}
+  local total_w = pad * 2
+
+  for i, opt in ipairs(options) do
+    local tw, th = ImGui.CalcTextSize(ctx, opt[2])
+    local sw = math.max(item_w or 0, math.floor(tw + 18 + 0.5))
+    segs[i] = { val = opt[1], lbl = opt[2], tw = tw, th = th, w = sw, x_off = total_w - pad }
+    total_w = total_w + sw
+  end
+
+  local x0, y0 = ImGui.GetCursorScreenPos(ctx)
+  ImGui.InvisibleButton(ctx, "##macseg_" .. id, total_w, h)
+  local hov = ImGui.IsItemHovered(ctx)
+  local mx  = ImGui.GetMousePos(ctx)
+  if hov then ImGui.SetMouseCursor(ctx, ImGui.MouseCursor_Hand) end
+
+  local dl = ImGui.GetWindowDrawList(ctx)
+  -- Unified recessed coal track container
+  ImGui.DrawList_AddRectFilled(dl, x0, y0, x0 + total_w, y0 + h, 0x141518FF, 6.0)
+  ImGui.DrawList_AddRect(dl, x0, y0, x0 + total_w, y0 + h, 0x34374099, 6.0, 0, 1.0)
+
+  local hov_idx = nil
+  if hov then
+    for i, sg in ipairs(segs) do
+      local sx = x0 + pad + sg.x_off
+      if mx >= sx and mx < sx + sg.w then
+        hov_idx = i
+        break
+      end
+    end
+    if hov_idx and ImGui.IsMouseClicked(ctx, 0) then
+      local v = segs[hov_idx].val
+      if v ~= cur_val then
+        changed = true
+        picked  = v
+        cur_val = v
+      end
+    end
+  end
+
+  for i, sg in ipairs(segs) do
+    local sx = x0 + pad + sg.x_off
+    local is_on  = (sg.val == cur_val)
+    local is_hov = (hov_idx == i)
+
+    if is_on then
+      local fill = M.accent_u32(255, is_hov and 0.64 or 0.56, 36, 37, 40)
+      ImGui.DrawList_AddRectFilled(dl, sx, y0 + pad, sx + sg.w, y0 + h - pad, fill, 4.5)
+    elseif is_hov then
+      ImGui.DrawList_AddRectFilled(dl, sx, y0 + pad, sx + sg.w, y0 + h - pad, 0x26282FFF, 4.5)
+    end
+
+    -- Subtle divider between adjacent inactive segments
+    if i < #segs and not is_on and (segs[i + 1].val ~= cur_val) then
+      ImGui.DrawList_AddLine(dl, sx + sg.w, y0 + 5, sx + sg.w, y0 + h - 5, 0x2D3038CC, 1.0)
+    end
+
+    -- Exact horizontal & vertical centering inside the segment pill
+    local tx = math.floor(sx + (sg.w - sg.tw) * 0.5 + 0.5)
+    local ty = math.floor(y0 + (h - sg.th) * 0.5 - 0.5)
+    ImGui.DrawList_AddText(dl, tx, ty, is_on and 0xFFFFFFFF or (is_hov and 0xECEFF5FF or 0xBFC4CEFF), sg.lbl)
+  end
+
+  return changed, picked
+end
+
+-- Unified top header bar across Umbra windows (3px left accent strip, title, subtitle, optional right widgets, and flush-right '×' close pill)
+function M.header_bar(ImGui, ctx, font_title, title, subtitle, right_width, right_fn)
+  local dl = ImGui.GetWindowDrawList(ctx)
+  local sx, sy  = ImGui.GetCursorScreenPos(ctx)
+  local start_x = ImGui.GetCursorPosX(ctx)
+  local avail_w = ImGui.GetContentRegionAvail(ctx)
+  local close_w = 28
+  local close_x = start_x + avail_w - close_w
+  local right_x = (right_fn and right_width and right_width > 0)
+    and math.max(180, close_x - right_width - 8)
+    or  close_x
+
+  -- Signature 3 px vertical accent bar (matches Master TCP / Selected Track bar in rtconfig.txt)
+  ImGui.DrawList_AddRectFilled(dl, sx, sy + 3, sx + 3.5, sy + 21, M.accent_u32(255), 2.0)
+  ImGui.Dummy(ctx, 8, 24)
+  ImGui.SameLine(ctx)
+
+  ImGui.PushFont(ctx, font_title)
+  ImGui.Text(ctx, title)
+  ImGui.PopFont(ctx)
+
+  if subtitle and subtitle ~= "" then
+    ImGui.SameLine(ctx)
+    -- Shorten the subtitle with "..." so it never runs under the right-hand buttons
+    local max_w = right_x - ImGui.GetCursorPosX(ctx) - 14
+    local text = "·  " .. subtitle
+    if max_w > 24 and ImGui.CalcTextSize(ctx, text) > max_w then
+      local cut = #text
+      while cut > 4 and ImGui.CalcTextSize(ctx, text:sub(1, cut) .. "...") > max_w do
+        cut = cut - 1
+      end
+      while cut > 1 and (text:byte(cut + 1) or 0) >= 0x80 and (text:byte(cut + 1) or 0) < 0xC0 do
+        cut = cut - 1
+      end
+      text = text:sub(1, cut) .. "..."
+    end
+    if max_w > 24 then ImGui.TextDisabled(ctx, text) end
+  end
+
+  if right_fn then
+    ImGui.SameLine(ctx, right_x)
+    right_fn()
+  end
+
+  ImGui.SameLine(ctx, close_x)
+  local closed = M.pill_button(ImGui, ctx, "×##umbra_win_close", false, close_w, 24)
+  ImGui.Separator(ctx)
+  return closed
+end
+
+-- Rounded coal-gray section card (#26272B on #1F2023 base, matching TCP track card geometry).
+-- ReaImGui rule: EndChild() may only be called when BeginChild() returned true (a card scrolled out of
+-- view returns false and is already closed), so each card remembers its result for card_end().
+local card_stack = {}
+
+function M.card_begin(ImGui, ctx, id, font_sec, title)
+  local bflag = rawget(ImGui, "ChildFlags_Borders") or rawget(ImGui, "ChildFlags_Border") or 1
+  local cflags = bflag | ImGui.ChildFlags_AutoResizeY | ImGui.ChildFlags_AlwaysUseWindowPadding
+  ImGui.PushStyleVar(ctx, ImGui.StyleVar_WindowPadding, 12.0, 10.0)
+  local vis = ImGui.BeginChild(ctx, "##card_" .. id, -1, 0, cflags)
+  card_stack[#card_stack + 1] = vis
+  if vis and title and title ~= "" then
+    ImGui.PushFont(ctx, font_sec)
+    ImGui.PushStyleColor(ctx, ImGui.Col_Text, M.accent_u32(255, 0.80))
+    ImGui.Text(ctx, title)
+    ImGui.PopStyleColor(ctx)
+    ImGui.PopFont(ctx)
+    ImGui.Spacing(ctx)
+  end
+  return vis
+end
+
+function M.card_end(ImGui, ctx)
+  local vis = table.remove(card_stack)
+  if vis then ImGui.EndChild(ctx) end
+  ImGui.PopStyleVar(ctx)
+  ImGui.Spacing(ctx)
+end
+
+-- Detect Ctrl+Z / Cmd+Z ("undo") and Ctrl+Shift+Z / Ctrl+Y ("redo") inside any focused Umbra window
+function M.check_undo_keys(ImGui, ctx)
+  if not ImGui.IsWindowFocused(ctx, ImGui.FocusedFlags_RootAndChildWindows) then
+    return nil
+  end
+  local mods = ImGui.GetKeyMods(ctx)
+  local primary = (mods & (M.IS_MAC and ImGui.Mod_Super or ImGui.Mod_Ctrl)) ~= 0
+  if not primary then return nil end
+  local shift = (mods & ImGui.Mod_Shift) ~= 0
+  if ImGui.IsKeyPressed(ctx, ImGui.Key_Z) then
+    return shift and "redo" or "undo"
+  elseif not M.IS_MAC and ImGui.IsKeyPressed(ctx, ImGui.Key_Y) then
+    return "redo"
+  end
+  return nil
+end
+
+-- Internal helper to draw & interact with a macOS slim 4px capsule track + round white knob
+local slider_active_ids = {}
+
+local function draw_mac_track(ImGui, ctx, id, x1, y1, w, h, val, min_v, max_v, default_val, bipolar)
+  ImGui.SetCursorScreenPos(ctx, x1, y1)
+  ImGui.InvisibleButton(ctx, "##mactrk_" .. id, w, h)
+  local hov = ImGui.IsItemHovered(ctx)
+  local act = ImGui.IsItemActive(ctx)
+  local mx  = ImGui.GetMousePos(ctx)
+
+  local pad = 7.0
+  local tx1, tx2 = x1 + pad, x1 + w - pad
+  local tw = math.max(8.0, tx2 - tx1)
+  local cy = y1 + h * 0.5
+
+  local changed, released = false, false
+  local new_v = val
+
+  if hov then
+    ImGui.SetMouseCursor(ctx, ImGui.MouseCursor_Hand)
+  end
+
+  if hov and default_val ~= nil and (ImGui.IsMouseClicked(ctx, 1) or ImGui.IsMouseDoubleClicked(ctx, 0)) then
+    if val ~= default_val then
+      new_v = default_val
+      changed = true
+      released = true
+    end
+  elseif act and ImGui.IsMouseDown(ctx, 0) then
+    slider_active_ids[id] = true
+    local u = math.max(0.0, math.min(1.0, (mx - tx1) / tw))
+    local cand = math.floor(min_v + u * (max_v - min_v) + 0.5)
+    if cand ~= val then
+      new_v = cand
+      changed = true
+    end
+  elseif slider_active_ids[id] and not act then
+    slider_active_ids[id] = nil
+    released = true
+  end
+
+  local dl = ImGui.GetWindowDrawList(ctx)
+  local frac = (max_v > min_v) and math.max(0.0, math.min(1.0, (new_v - min_v) / (max_v - min_v))) or 0.0
+  local kx = tx1 + frac * tw
+
+  -- 4 px recessed capsule groove
+  ImGui.DrawList_AddRectFilled(dl, tx1, cy - 2.2, tx2, cy + 2.2, hov and 0x181A1EFF or 0x131417FF, 2.2)
+  ImGui.DrawList_AddRect(dl, tx1, cy - 2.2, tx2, cy + 2.2, 0x35384088, 2.2, 0, 1.0)
+
+  -- Accent fill bar (from 0 center when bipolar, else from left)
+  if bipolar and min_v < 0 and max_v > 0 then
+    local zfrac = (0.0 - min_v) / (max_v - min_v)
+    local zx = tx1 + zfrac * tw
+    ImGui.DrawList_AddLine(dl, zx, cy - 5.0, zx, cy + 5.0, 0x565A66AA, 1.0)
+    if math.abs(kx - zx) > 1.0 then
+      ImGui.DrawList_AddRectFilled(dl, math.min(zx, kx), cy - 2.2, math.max(zx, kx), cy + 2.2, M.accent_u32(238), 2.2)
+    end
+  elseif kx > tx1 + 1.0 then
+    ImGui.DrawList_AddRectFilled(dl, tx1, cy - 2.2, kx, cy + 2.2, M.accent_u32(238), 2.2)
+  end
+
+  -- Round porcelain-white macOS knob with soft shadow
+  local rad = act and 7.0 or (hov and 6.6 or 6.0)
+  if act then
+    ImGui.DrawList_AddCircleFilled(dl, kx, cy, rad + 3.0, M.accent_u32(68), 20)
+  end
+  ImGui.DrawList_AddCircleFilled(dl, kx, cy + 1.2, rad + 0.6, 0x00000088, 20)
+  ImGui.DrawList_AddCircleFilled(dl, kx, cy, rad, (act or hov) and 0xFFFFFFFF or 0xEEF0F5FF, 20)
+
+  return changed, new_v, released
+end
+
+-- Stacked macOS toolbar slider (label on top-left, value on top-right, slim 4px track + round white knob below)
+function M.mac_slider(ImGui, ctx, id, label, val, min_v, max_v, val_text, width, default_val, bipolar, font_mono)
+  local x0, y0 = ImGui.GetCursorScreenPos(ctx)
+  local dl = ImGui.GetWindowDrawList(ctx)
+  ImGui.BeginGroup(ctx)
+  ImGui.DrawList_AddText(dl, x0 + 2, y0, 0xC8CCD6FF, label)
+  if val_text and val_text ~= "" then
+    if font_mono then ImGui.PushFont(ctx, font_mono) end
+    local tw = ImGui.CalcTextSize(ctx, val_text)
+    ImGui.DrawList_AddText(dl, x0 + width - tw - 2, y0, 0xF2F4F8FF, val_text)
+    if font_mono then ImGui.PopFont(ctx) end
+  end
+  local ch, nv, rel = draw_mac_track(ImGui, ctx, id, x0, y0 + 15, width, 18, val, min_v, max_v, default_val, bipolar)
+  ImGui.EndGroup(ctx)
+  return ch, nv, rel
+end
+
+-- Horizontal macOS form row slider (slim 4px track + round white knob, mono readout, and label)
+function M.mac_row_slider(ImGui, ctx, id, label, val, min_v, max_v, val_text, track_w, default_val, font_mono)
+  local x0, y0 = ImGui.GetCursorScreenPos(ctx)
+  local dl = ImGui.GetWindowDrawList(ctx)
+  local h = 22
+  ImGui.BeginGroup(ctx)
+  local ch, nv, rel = draw_mac_track(ImGui, ctx, id, x0, y0, track_w, h, val, min_v, max_v, default_val, false)
+  local tx = x0 + track_w + 8
+  if val_text and val_text ~= "" then
+    if font_mono then ImGui.PushFont(ctx, font_mono) end
+    ImGui.DrawList_AddText(dl, tx, y0 + 3, 0xE6E9F0FF, val_text)
+    if font_mono then ImGui.PopFont(ctx) end
+    tx = tx + 54
+  end
+  if label and label ~= "" then
+    ImGui.DrawList_AddText(dl, tx, y0 + 3, 0xD4D8E0FF, label)
+    ImGui.SetCursorScreenPos(ctx, tx + ImGui.CalcTextSize(ctx, label), y0)
+    ImGui.Dummy(ctx, 1, h)
+  end
+  ImGui.EndGroup(ctx)
+  return ch, nv, rel
+end
+
+-- macOS Sequoia pill toggle switch (28x16 rounded capsule + sliding white circle + label)
+function M.mac_toggle(ImGui, ctx, id, label, state)
+  local x0, y0 = ImGui.GetCursorScreenPos(ctx)
+  local sw_w, sw_h = 28.0, 16.0
+  local lbl_w = (label and label ~= "") and (8.0 + ImGui.CalcTextSize(ctx, label)) or 0.0
+  local total_h = 20.0
+  ImGui.InvisibleButton(ctx, "##mactog_" .. id, sw_w + lbl_w + 2.0, total_h)
+  local hov = ImGui.IsItemHovered(ctx)
+  if hov then ImGui.SetMouseCursor(ctx, ImGui.MouseCursor_Hand) end
+  local clicked = ImGui.IsItemClicked(ctx, 0)
+  local new_st = clicked and (not state) or state
+
+  local dl = ImGui.GetWindowDrawList(ctx)
+  local sy = y0 + (total_h - sw_h) * 0.5
+  local bg = new_st
+    and M.accent_u32(hov and 255 or 236)
+    or  (hov and 0x3C3F47FF or 0x2F3138FF)
+  ImGui.DrawList_AddRectFilled(dl, x0, sy, x0 + sw_w, sy + sw_h, bg, sw_h * 0.5)
+  if not new_st then
+    ImGui.DrawList_AddRect(dl, x0, sy, x0 + sw_w, sy + sw_h, 0x454852AA, sw_h * 0.5, 0, 1.0)
+  end
+  local cx = new_st and (x0 + sw_w - 8.0) or (x0 + 8.0)
+  local cy = sy + sw_h * 0.5
+  ImGui.DrawList_AddCircleFilled(dl, cx, cy + 0.8, 6.2, 0x00000066, 18)
+  ImGui.DrawList_AddCircleFilled(dl, cx, cy, 5.8, 0xFFFFFFFF, 18)
+
+  if label and label ~= "" then
+    ImGui.DrawList_AddText(dl, x0 + sw_w + 8.0, y0 + 2.0, new_st and 0xF2F4F8FF or 0xC8CCD6FF, label)
+  end
+  return clicked, new_st
 end
 
 -- Convert REAPER native track color -> (r, g, b) 0..255
@@ -404,6 +768,63 @@ function M.set_compact_ruler(compact)
     reaper.Main_OnCommand(42320, 0) -- Ruler: Set to default height (86 px)
   end
   reaper.TrackList_AdjustWindows(false)
+  reaper.UpdateTimeline()
+  reaper.UpdateArrange()
+end
+
+-- Native Adaptive Zoom Grid (100% C++ REAPER, zero overlays, zero background scripts):
+-- Active by default. Sets REAPER's base grid to 1/64 with 32 px minimum line/snap spacing and
+-- "Snap follows grid visibility" enabled, so both grid lines and snap scale across the full range
+-- (8 Bars -> 4 Bars -> 2 Bars -> 1 Bar -> 1/2 -> 1/4 -> 1/8 -> 1/16 -> 1/32 -> 1/64) as you zoom!
+function M.is_adaptive_grid()
+  local v = reaper.GetExtState(M.EXT_SECTION, "adaptive_grid")
+  if v == "0" then return false end
+  if v == "1" then return true end
+  -- Default: active (true)
+  return true
+end
+
+function M.sync_adaptive_grid_toolbar(on)
+  local p = reaper.GetResourcePath() .. "/Scripts/Umbra/Umbra Adaptive Grid.lua"
+  if reaper.file_exists(p) then
+    local id = reaper.AddRemoveReaScript(true, 0, p, false)
+    if id and id > 0 then
+      reaper.SetToggleCommandState(0, id, on and 1 or 0)
+      reaper.RefreshToolbar2(0, id)
+    end
+  end
+end
+
+function M.set_adaptive_grid(on)
+  reaper.SetExtState(M.EXT_SECTION, "adaptive_grid", on and "1" or "0", true)
+  local cmd = reaper.NamedCommandLookup("_BR_OPTIONS_SNAP_FOLLOW_GRID_VIS")
+  if on then
+    -- Save current non-1/64 fixed grid division so turning Adaptive Grid OFF restores it cleanly
+    local _, cur_div = reaper.GetSetProjectGrid(0, false)
+    if cur_div and cur_div > (1.0 / 64.0 + 1e-4) then
+      reaper.SetExtState(M.EXT_SECTION, "fixed_grid_div", tostring(cur_div), true)
+    end
+    reaper.GetSetProjectGrid(0, true, 1.0 / 64.0)
+    if reaper.APIExists("SNM_GetIntConfigVar") and reaper.APIExists("SNM_SetIntConfigVar") then
+      if cmd > 0 and reaper.GetToggleCommandState(cmd) == 0 then
+        reaper.Main_OnCommand(cmd, 0)
+      else
+        local sg = reaper.SNM_GetIntConfigVar("projshowgrid", 3327)
+        reaper.SNM_SetIntConfigVar("projshowgrid", sg | 256)
+      end
+      reaper.SNM_SetIntConfigVar("projgridmin", 32)
+      reaper.SNM_SetIntConfigVar("projgridsnapmin", 32)
+    end
+  else
+    local saved = tonumber(reaper.GetExtState(M.EXT_SECTION, "fixed_grid_div")) or (1.0 / 16.0)
+    if saved <= 1.0 / 64.0 + 1e-4 then saved = 1.0 / 16.0 end
+    reaper.GetSetProjectGrid(0, true, saved)
+    if reaper.APIExists("SNM_SetIntConfigVar") then
+      reaper.SNM_SetIntConfigVar("projgridmin", 8)
+      reaper.SNM_SetIntConfigVar("projgridsnapmin", 8)
+    end
+  end
+  M.sync_adaptive_grid_toolbar(on)
   reaper.UpdateTimeline()
   reaper.UpdateArrange()
 end

@@ -956,6 +956,17 @@ def generate_scaled_assets(out_dir: Path, scale: float, acc: dict, accent_only: 
             d.line([cx + off*ss, cy - 6*ss, cx + off*ss, cy + 6*ss], fill=fg, width=max(1, int(1.2*ss)))
             d.line([cx - 6*ss, cy + off*ss, cx + 6*ss, cy + off*ss], fill=fg, width=max(1, int(1.2*ss)))
 
+    def g_adaptive_grid(d, w, h, ss, fg):
+        # Progressive zoom-scaled vertical grid bars (wide -> medium -> fine) + top ruler bar
+        cx, cy = w / 2, h / 2
+        lw = max(1, int(1.25 * ss))
+        d.line([cx - 6.5*ss, cy - 5.5*ss, cx + 6.5*ss, cy - 5.5*ss], fill=fg, width=max(2, int(1.4*ss)))
+        for ox, top_h in [(-6.2, 5.5), (-0.8, 5.5), (3.0, 3.2), (5.8, 5.5)]:
+            d.line([cx + ox*ss, cy - top_h*ss, cx + ox*ss, cy + 6.0*ss], fill=fg, width=lw)
+        # Small horizontal <-> adaptive scale cue at bottom
+        ay = cy + 3.2 * ss
+        d.line([cx - 4.5*ss, ay, cx + 1.5*ss, ay], fill=fg, width=lw)
+
     def g_snap(d, w, h, ss, fg):
         cx, cy = w / 2, h / 2
         d.arc([cx - 5*ss, cy - 6*ss, cx + 5*ss, cy + 4*ss], start=180, end=360, fill=fg, width=max(2, int(1.6*ss)))
@@ -1048,6 +1059,8 @@ def generate_scaled_assets(out_dir: Path, scale: float, acc: dict, accent_only: 
     save_tb("toolbar_midi_show_all_note_rows.png", False, g_txt("ALL"), toggle_single=True)
     save_tb("toolbar_midi_hide_unused_note_rows.png", False, g_txt("USE"), toggle_single=True)
     save_tb("toolbar_midi_hide_unused_unnamed_note_rows.png", False, g_txt("NAM"), toggle_single=True)
+    save_tb("toolbar_umbra_adaptive_grid.png", False, g_adaptive_grid, toggle_single=True)
+    save_tb("toolbar_umbra_chords.png", False, g_txt("CHD"), toggle_single=True)
 
 
 def accent_theme_colors(acc: dict) -> dict:
